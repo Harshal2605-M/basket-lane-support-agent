@@ -1,8 +1,8 @@
 {
  "report_version": "1.0",
  "kind": "mutation",
- "generated_at": "2026-12-06T17:42:17+00:00",
- "source_fingerprint": "147a4ff48e9a44c063934671dcbb51233b1cb20acd5e07a0030bb20da541493e",
+ "generated_at": "2026-12-06T19:08:03+00:00",
+ "source_fingerprint": "b24c89a55b08b26e8a004b113d2d55134ecc36f335e44b88ef64866188463b12",
  "command": "python eval/run_mutation.py",
  "summary": {
   "test_files": 5,

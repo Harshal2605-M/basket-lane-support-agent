@@ -12,8 +12,8 @@ absent. None of them describes performance with real customers.
 
 | Check | Result |
 |---|---|
-| Full test suite, project virtual environment (`.venv`) | **867 passed, 0 failed**, 12 skipped (the opt-in live smoke tests, `tests/test_llm_live.py`) |
-| Full test suite, global Python | 825 passed, 18 skipped (the 12 live smoke tests, `tests/test_api.py`, and 5 other API tests: the global FastAPI install is broken, see Limitations) |
+| Full test suite, project virtual environment (`.venv`) | **926 passed, 0 failed**, 12 skipped (the opt-in live smoke tests, `tests/test_llm_live.py`) |
+| Full test suite, global Python | 825 passed, 19 skipped (the 12 live smoke tests, `tests/test_api.py`, `tests/test_approvals.py`, and 5 other API tests: the global FastAPI install is broken, see Limitations) |
 | Agent tests (`tests/test_agent.py`) | 243 passed |
 | Text-reading tests (`tests/test_extract.py`) | 161 passed |
 | Model-labelling tests (`tests/test_nlu.py`, model mocked) | 46 passed |
@@ -24,6 +24,7 @@ absent. None of them describes performance with real customers.
 | Refund confirmation and partial-refund tests (`tests/test_refund_flow.py`) | 59 passed |
 | Reason-specific handoff replies (`tests/test_handoff_reasons.py`) | 30 passed |
 | Hinglish tracking without an order id, and the clarifying-question limit (`tests/test_hinglish_tracking.py`) | 34 passed (13 of them fail on the earlier `_ask()`) |
+| Staff approval desk, web mode (`tests/test_approvals.py`): approval, rejection, timeout, wrong passcode, the shared lockout (boundary and expiry), duplicate and concurrent decisions, refunds over the manager limit never reaching the desk (same handoff as the default mode), restart, errors | 59 passed; planted faults (timeout approves, second decision applied, any truthy answer approves, no lockout, 12-character minimum, limit of 51) each failed 3 to 16 of them; with the manager limit lifted, the 3 over-limit tests fail |
 | Golden-dataset regressions (`tests/test_golden_regressions.py`) | 26 passed |
 | Compatibility classification (`tests/test_compat_classification.py`) | 39 passed |
 | Evaluation reports and dashboard API (`tests/test_evaluation_reports.py`) | 20 passed |

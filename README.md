@@ -133,7 +133,7 @@ you used AI tools._
 | Service | Type | What it serves |
 |---|---|---|
 | `basket-lane-api` | Web Service (Python) | FastAPI: `GET /api/health`, `POST /api/chat`, `GET /api/evaluation/reports` (read-only) |
-| `basket-lane-web` | Static Site (`frontend/`, publishes `dist`) | customer chat at `/`, evaluation dashboard at `/evaluation` |
+| `basket-lane-web` | Static Site (`frontend/`, publishes `dist`) | customer chat at `/`, evaluation dashboard at `/evaluation`, staff approval desk at `/approvals` |
 
 - **One origin for the browser.** The static site rewrites `/api/*` to the backend, then sends every other path to
   `index.html`, so direct links and refreshes at `/evaluation/<section>` work. No CORS is needed. If Render gives the
@@ -144,7 +144,9 @@ you used AI tools._
   manager limit and a cancelled order). Your own `data/` store is never deployed.
 - **Fixed demo date.** The demo store runs on a fixed date, 22 Sep 2026 (`policy.today`): refund windows and "today"
   in replies use it, not the real date.
-- **Refunds are always refused** (`BASKET_LANE_APPROVAL=reject`): nobody can answer approvals on a server.
+- **Refunds need a person** (`BASKET_LANE_APPROVAL=web`): see "Refund approvals" below. When Render creates the
+  Blueprint it asks for `BASKET_LANE_APPROVER_CODE`, the desk passcode (at least 16 characters; use a random one).
+  Keep it out of the repository and share it only with the people who should approve refunds.
 - **No live model.** `LLM_PROVIDERS` is unset, so Groq and Gemini are off. Do not set `BASKET_LANE_DOTENV`; there
   is no `.env` on Render. Enable the providers later only with rate limiting, and put the keys in Render as secrets.
 - **Evaluation dashboard.** It shows the committed `eval/reports/*.json`: offline results on synthetic data, not
@@ -152,3 +154,53 @@ you used AI tools._
   `python eval/generate_reports.py` locally and push the reports. The dashboard marks a report stale when the code
   has changed since or when it is more than 7 days old.
 - **Free plan:** the backend sleeps when idle, so the first request after a pause can take up to a minute.
+
+### Refund approvals: the staff approval desk
+
+No refund is ever made without a person approving it. The web app has three approval modes
+(`BASKET_LANE_APPROVAL`):
+
+| Mode | Who decides | Used for |
+|---|---|---|
+| `reject` (default) | nobody: every refund is refused, and the customer is told that no reviewer is available | a server with no one to approve |
+| `console` | a person answers y/N in the server's terminal | local development |
+| `web` | a person approves or rejects at `/approvals`, signed in with `BASKET_LANE_APPROVER_CODE` | the public demo |
+
+**How it works (web).** The customer asks for a refund in the chat. The agent checks the order and the refund policy
+as always; only an in-policy refund reaches the desk, and the customer's chat waits (a note appears after a few
+seconds). A member of staff opens `/approvals` in another tab, enters the passcode and sees the order, amount,
+customer and policy check, with **Approve refund** and **Reject**. The chat then shows the real outcome: the refund
+and its reference, or "not approved".
+
+**Try it.** Open the chat, ask "refund BL-58713" (an in-policy order of the demo customer), then approve it at
+`/approvals` within 2 minutes.
+
+**Fail closed.** Anything other than an explicit approval refuses the refund:
+
+- no decision within `BASKET_LANE_APPROVAL_TIMEOUT` seconds (default 120): the customer is told no one reviewed it in
+  time;
+- more than 20 refunds waiting, or an error: refused;
+- the server stopping. On a restart or deploy, uvicorn first stops accepting new connections and waits for requests
+  already in flight, including chat requests waiting at the desk; each one ends when it is decided or times out. Only
+  after that does the app's shutdown close the desk (`desk.close()`), refusing anything still waiting. Render,
+  however, sends SIGKILL if the process has not exited within its shutdown delay (30 seconds by default, shorter
+  than the 120-second desk timeout), so `desk.close()` may never run and waiting requests are simply killed. None of
+  these paths can make a refund without an explicit approval: money moves only in the request that received the
+  approval, straight after it. After a restart the desk is empty and old requests are unknown;
+- a decision on a request that is already decided or expired is refused (HTTP 409), so a refund is decided once;
+  only one approval per order can be open, and refunds never exceed what was paid.
+
+**Security.** The passcode (at least 16 characters) is checked in constant time and sent in a request header, never
+stored by the browser beyond the open page, and never logged or returned. Wrong passcodes share **one limit for
+everyone**: after 50 wrong or missing passcodes within 10 minutes, the desk refuses every attempt, even the right
+passcode, until older failures are more than 10 minutes old. There is no per-address limit because behind Render's
+proxy the server cannot reliably tell visitors apart: it sees the proxy's address, and `X-Forwarded-For` can be
+forged. With a random 16-character passcode this rate makes guessing hopeless. The trade-off: **anyone who
+deliberately sends 50 wrong passcodes can lock legitimate staff out of the desk for up to 10 minutes.** That still
+fails closed: refunds waiting during a lockout are refused when their time runs out, never approved. Desk responses
+are not cached.
+
+**Demo limitations.** Pending approvals and the refund ledger are kept in memory, so they reset when the free
+backend sleeps or restarts. Anyone with the passcode can approve refunds, so a shared demo passcode lets recruiters
+play the staff member. Approving or rejecting does not change the agent: `handle()`, the refund rules and the graded
+default path are the same in every mode; only the web reply wording differs when no person made the decision.

@@ -1,0 +1,254 @@
+/* The staff approval desk (/approvals). A darker staff header keeps it visibly different from the customer chat. */
+.desk {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: 48px;
+}
+
+.desk-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px clamp(16px, 4vw, 40px);
+  background: #111827;
+  color: #fff;
+}
+
+.desk-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.desk-brand h1 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.desk-brand p {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: #c7cbd6;
+}
+
+.desk-badge {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--amber);
+}
+
+.desk-staff-only {
+  margin: 0;
+  padding: 10px clamp(16px, 4vw, 40px);
+  background: #fff7e6;
+  border-bottom: 1px solid #f3d9a4;
+  color: #6b3f03;
+  font-size: 0.875rem;
+}
+
+.desk-staff-only a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.desk-main,
+.desk-signin {
+  max-width: 760px;
+  margin: 28px auto 0;
+  padding: 0 16px;
+}
+
+.desk-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.desk-signin {
+  max-width: 420px;
+  padding: 24px;
+  display: grid;
+  gap: 10px;
+}
+
+.desk-signin h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.desk-signin label {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.desk-signin input {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.desk-signin input:focus {
+  outline: none;
+  box-shadow: var(--focus);
+  border-color: var(--blue);
+}
+
+.desk-muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.desk-error {
+  margin: 0;
+  color: var(--red);
+  font-size: 0.875rem;
+}
+
+.desk-count {
+  font-size: 1.125rem;
+  margin: 0 0 8px;
+}
+
+.desk-notice {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.desk-notice.ok {
+  border-color: #b7e0c8;
+  background: #ecf8f1;
+  color: var(--green);
+}
+
+.desk-notice.warn {
+  border-color: #f3d9a4;
+  background: #fff7e6;
+  color: var(--amber);
+}
+
+.desk-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.desk-item {
+  padding: 18px 20px;
+}
+
+.desk-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.desk-order {
+  margin: 0;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.desk-amount {
+  margin: 2px 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.desk-timer {
+  font-size: 0.8125rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef2fb;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-timer.urgent {
+  background: #fdecea;
+  color: var(--red);
+}
+
+.desk-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 14px 0;
+  font-size: 0.875rem;
+}
+
+.desk-facts dt {
+  color: var(--muted);
+}
+
+.desk-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.desk-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+}
+
+.desk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.desk-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.desk-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.desk-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.desk-button.primary {
+  background: var(--green);
+  color: #fff;
+}
+
+.desk-button.danger {
+  background: var(--surface);
+  color: var(--red);
+  border-color: #f1c4bf;
+}
+
+.desk-button.ghost {
+  background: transparent;
+  color: #fff;
+  border-color: #4b5563;
+}

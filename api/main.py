@@ -7,8 +7,13 @@
 This layer makes no support decision: the agent decides, the ToolBox acts, a person approves refunds.
 What it adds around handle():
   - who is signed in: one customer, set on the server (BASKET_LANE_CUSTOMER). The browser cannot choose it.
-  - who approves refunds (BASKET_LANE_APPROVAL): "reject" (default: no money ever moves) or "console" (a person
-    answers y/N in the server's terminal). The decision is recorded with tools.approver, as request_refund requires.
+  - who approves refunds (BASKET_LANE_APPROVAL): "reject" (default: no money ever moves), "console" (a person
+    answers y/N in the server's terminal) or "web" (a person approves or rejects at /approvals, the staff approval
+    desk, signed in with BASKET_LANE_APPROVER_CODE; see api/approvals.py). Only an explicit yes approves; a timeout,
+    a closed desk or an error refuses, and a killed process takes the waiting request with it (see "Shutdown" in
+    api/approvals.py for the order uvicorn and Render stop things in). The decision is recorded with
+    tools.approver, as request_refund requires.
+  - web-only wording when a refund was refused without a person saying no (timed out, no reviewer available).
   - refund amount confirmation: handle() runs with confirm_amounts=True, so a refund smaller than the order total is
     confirmed with the customer first ("partial Rs 400 or full Rs 650?"), shown as a "refund_confirm" card.
   - a refund ledger: every refund made through this server (an order can get several partial ones). It is passed
@@ -26,8 +31,10 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import secrets
 import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Callable, Literal
 
@@ -37,8 +44,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from api import evaluation
-from support import local_env
+from api import approvals, evaluation
+from support import local_env, refund_flow
 from support.agent import handle
 from support.tools import DATA, ToolBox
 
@@ -52,9 +59,51 @@ APPROVAL_PENDING = ("A refund request for order {order_id} is already waiting fo
 OVER_TOTAL = ("I couldn't request a refund of {amount} for order {order_id}: together with earlier refunds it would be "
               "more than the order total. No refund has been made.")
 ERROR_DETAIL = "Something went wrong on our side. Please try again in a moment."
+# Web-only wording for a refund that was refused without a person saying no. The agent itself always says
+# refund_flow.NOT_APPROVED ("I asked our team ... but it was not approved"), which is accurate when a person rejected
+# it and stays unchanged then. These replace it in the web reply only, and are turned back into it in the history
+# sent to handle(), so the agent's flow (and the graded default path) never sees them.
+NOT_REVIEWED_IN_TIME = ("I asked our team to approve a refund of {amount} for order {order_id}, but no one reviewed it "
+                        "in time, so no refund has been made. You can ask again later.")
+NO_REVIEWER = ("A refund of {amount} for order {order_id} is within our policy, but it needs a team member's approval "
+               "and no one is available to review refunds right now, so no refund has been made.")
+WEB_DECLINE_WORDING = {approvals.EXPIRED: NOT_REVIEWED_IN_TIME, approvals.UNAVAILABLE: NO_REVIEWER}
+APPROVER_HEADER = "X-Approver-Code"
+DESK_DISABLED = "The approval desk is not enabled on this server."
 
 log = logging.getLogger("basket_lane.api")
-Decide = Callable[[dict], bool]
+# An approver answers True / "approved" (yes), or False / "rejected" / "expired" / "unavailable" (no).
+Decide = Callable[[dict], "bool | str"]
+
+
+def _template_pattern(template: str) -> re.Pattern:
+    pattern = re.escape(template).replace(re.escape("{amount}"), r"(?P<amount>.+?)")
+    return re.compile(pattern.replace(re.escape("{order_id}"), r"(?P<order_id>[A-Za-z0-9-]+)"))
+
+
+_NOT_APPROVED_RX = _template_pattern(refund_flow.NOT_APPROVED)
+_WEB_DECLINE_RX = [_template_pattern(t) for t in WEB_DECLINE_WORDING.values()]
+
+
+def _web_decline(reply: str, why: str) -> str:
+    """The agent's NOT_APPROVED sentence, reworded for a refusal no person made (why: expired / unavailable)."""
+    template = WEB_DECLINE_WORDING.get(why)
+    if not template:
+        return reply
+    return _NOT_APPROVED_RX.sub(lambda m: template.format(amount=m["amount"], order_id=m["order_id"]), reply, count=1)
+
+
+def _agent_history(conversation: list[dict]) -> list[dict]:
+    """The conversation as the agent wrote it: web-only decline wording turned back into NOT_APPROVED."""
+    out = []
+    for message in conversation:
+        content = message["content"]
+        if message["role"] == "assistant":
+            for rx in _WEB_DECLINE_RX:
+                content = rx.sub(lambda m: refund_flow.NOT_APPROVED.format(amount=m["amount"],
+                                                                            order_id=m["order_id"]), content)
+        out.append({**message, "content": content})
+    return out
 
 
 # ---------- request / response shapes ----------
@@ -77,11 +126,16 @@ class ChatRequest(BaseModel):
         return messages
 
 
+class DecisionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    decision: Literal["approve", "reject"]   # explicit: there is no default and no other value
+
+
 # ---------- who approves refunds ----------
 
-def reject_all(request: dict) -> bool:
+def reject_all(request: dict) -> str:
     """Default approver: nobody is watching, so nothing is approved and no money moves."""
-    return False
+    return approvals.UNAVAILABLE
 
 
 _console_lock = threading.Lock()
@@ -103,6 +157,7 @@ def ask_in_console(request: dict) -> bool:
 
 
 APPROVERS: dict[str, Decide] = {"reject": reject_all, "console": ask_in_console}
+APPROVAL_MODES = sorted([*APPROVERS, "web"])   # web: the staff approval desk at /approvals (api/approvals.py)
 
 
 class RefundLedger:
@@ -234,19 +289,21 @@ class _Turn:
             return False
         else:
             try:
-                ok = self.decide(dict(request)) is True
+                answer = self.decide(dict(request))
             except Exception:
                 log.exception("approver failed; refund declined")
-                ok = False
+                answer = approvals.UNAVAILABLE
+            ok = answer is True or answer == approvals.APPROVED   # only an explicit yes; anything else is a no
             if ok:
                 self.begun.append(order_id)
             else:
                 self.ledger.finish(order_id)
-                self.declined.append(dict(request))
+                why = answer if answer in (approvals.EXPIRED, approvals.UNAVAILABLE) else approvals.REJECTED
+                self.declined.append({**request, "why": why})
         return self.tools.approver(ok)(request)   # recorded in tools.calls, which request_refund checks
 
     def run(self, conversation: list[dict]) -> dict:
-        result = handle(conversation, self.tools, self.approve, confirm_amounts=True,
+        result = handle(_agent_history(conversation), self.tools, self.approve, confirm_amounts=True,
                         prior_refunds=self.ledger.history())
         done = {refund["order_id"] for refund in self.tools.issued}   # recorded in the ledger as they happened
         for order_id in self.begun:
@@ -260,6 +317,8 @@ class _Turn:
             text, request = self.blocked[0]
             reply = text.format(order_id=_canon(request.get("order_id")),
                                 amount=_money(_number(request.get("amount")) or 0, self.currency()))
+        elif self.declined and not self.tools.issued:
+            reply = _web_decline(reply, self.declined[0]["why"])   # no person said no: say so
         return {"reply": reply, "cards": self.cards(result.get("refund_confirmation"))}
 
     def currency(self) -> str:
@@ -330,19 +389,34 @@ def _tracking_card(order_id: str, result: dict) -> dict:
 
 def create_app(orders: list[dict] | None = None, policy: dict | None = None, customer: str | None = None,
                decide: Decide | None = None, serve_frontend: bool = True,
-               eval_reports_dir: Path | None = None) -> FastAPI:
-    """Build the app. With no arguments, settings come from the environment and the store from data/."""
+               eval_reports_dir: Path | None = None, approval_desk: approvals.ApprovalDesk | None = None,
+               approver_code: str | None = None) -> FastAPI:
+    """Build the app. With no arguments, settings come from the environment and the store from data/.
+
+    BASKET_LANE_APPROVAL=web (or an approval_desk argument) turns on the staff approval desk: refunds wait at
+    /approvals for a person signed in with BASKET_LANE_APPROVER_CODE (or approver_code)."""
     if os.environ.get("BASKET_LANE_DOTENV") == "1":   # local development only: the model-provider settings in .env
         log.info("loaded from .env: %s", ", ".join(local_env.load()) or "nothing new")   # names only, never values
     if customer is None:
         customer = os.environ.get("BASKET_LANE_CUSTOMER", "")
     if not customer.strip():
         raise RuntimeError("Set BASKET_LANE_CUSTOMER to the signed-in customer's email before starting the server.")
+    desk = gate = None
     if decide is None:
-        mode = os.environ.get("BASKET_LANE_APPROVAL", "reject").strip().lower()
-        if mode not in APPROVERS:
-            raise RuntimeError(f"BASKET_LANE_APPROVAL must be one of {sorted(APPROVERS)}, not {mode!r}.")
-        decide = APPROVERS[mode]
+        mode = "web" if approval_desk is not None else os.environ.get("BASKET_LANE_APPROVAL", "reject").strip().lower()
+        if mode not in APPROVAL_MODES:
+            raise RuntimeError(f"BASKET_LANE_APPROVAL must be one of {APPROVAL_MODES}, not {mode!r}.")
+        if mode == "web":
+            try:   # the message never contains the code itself
+                gate = approvals.PasscodeGate(approver_code or os.environ.get("BASKET_LANE_APPROVER_CODE", ""))
+            except ValueError:
+                raise RuntimeError("BASKET_LANE_APPROVAL=web needs BASKET_LANE_APPROVER_CODE: a secret passcode of at "
+                                   f"least {approvals.MIN_CODE_LENGTH} characters.") from None
+            desk = approval_desk or approvals.ApprovalDesk(
+                approvals.timeout_from(os.environ.get("BASKET_LANE_APPROVAL_TIMEOUT")))
+            decide = lambda request: desk.submit(request, customer)   # noqa: E731
+        else:
+            decide = APPROVERS[mode]
     if orders is None or policy is None:
         if not (DATA / "orders.json").exists() or not (DATA / "policy.json").exists():
             raise RuntimeError("No store data: run python data/generate.py --me <your invitation email> first.")
@@ -350,8 +424,18 @@ def create_app(orders: list[dict] | None = None, policy: dict | None = None, cus
         policy = json.loads((DATA / "policy.json").read_text(encoding="utf-8")) if policy is None else policy
 
     ledger = RefundLedger()
-    app = FastAPI(title="Basket Lane Support", docs_url=None, redoc_url=None, openapi_url=None)
+
+    @asynccontextmanager
+    async def lifespan(app):
+        yield
+        if desk is not None:
+            # Runs only after uvicorn has let in-flight requests finish, and not at all if the process is killed
+            # first. A safety net: refuse anything still on the desk and every new submission.
+            desk.close()
+
+    app = FastAPI(title="Basket Lane Support", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.ledger = ledger   # for support staff and tests: ledger.reference_details("RFD-...")
+    app.state.approval_desk = desk
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request: Request, exc: RequestValidationError):
@@ -377,10 +461,51 @@ def create_app(orders: list[dict] | None = None, policy: dict | None = None, cus
         """Read-only: the evaluation reports in eval/reports/, with missing and stale reports marked."""
         return evaluation.load_reports(eval_reports_dir or evaluation.REPORTS_DIR)
 
+    # --- the staff approval desk (BASKET_LANE_APPROVAL=web) ---
+    # async: these never wait, so staff can still decide while every worker thread holds a waiting chat request.
+
+    def desk_response(status: int, content: dict) -> JSONResponse:
+        return JSONResponse(status_code=status, content=content, headers={"Cache-Control": "no-store"})
+
+    def staff_only(request: Request) -> JSONResponse | None:
+        """None when the request carries the right passcode; otherwise the refusal to send."""
+        if desk is None or gate is None:
+            return desk_response(404, {"detail": DESK_DISABLED})
+        verdict = gate.check(request.headers.get(APPROVER_HEADER))   # one shared limit: see PasscodeGate
+        if verdict == "locked":
+            return desk_response(429, {"detail": "Too many wrong passcodes. Try again in a few minutes."})
+        if verdict != "ok":
+            return desk_response(401, {"detail": "Wrong passcode."})
+        return None
+
+    @app.get("/api/approvals")
+    async def list_approvals(request: Request):
+        refused = staff_only(request)
+        if refused:
+            return refused
+        return desk_response(200, {"pending": desk.pending(), "timeout_seconds": desk.timeout})
+
+    @app.post("/api/approvals/{approval_id}")
+    async def decide_approval(approval_id: str, body: DecisionRequest, request: Request):
+        refused = staff_only(request)
+        if refused:
+            return refused
+        if not approvals.ID_PATTERN.match(approval_id):
+            return desk_response(404, {"detail": "No such approval request."})
+        try:
+            status = desk.decide(approval_id, body.decision == "approve")
+        except approvals.DecisionError as e:
+            if e.kind == "unknown":
+                return desk_response(404, {"detail": "No such approval request. It may have expired, or the server "
+                                                     "restarted."})
+            return desk_response(409, {"detail": f"This request is already {e.status}.", "status": e.status})
+        return desk_response(200, {"id": approval_id, "status": status})
+
     if serve_frontend and (FRONTEND_DIST / "index.html").exists():
         @app.get("/evaluation", include_in_schema=False)
         @app.get("/evaluation/{section:path}", include_in_schema=False)
-        def evaluation_page(section: str = ""):   # the dashboard is a page of the same single-page app
+        @app.get("/approvals", include_in_schema=False)
+        def evaluation_page(section: str = ""):   # the dashboard and the desk are pages of the same single-page app
             return FileResponse(FRONTEND_DIST / "index.html")
 
         app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")

@@ -17,7 +17,7 @@ Measured with `.venv/Scripts/python eval/generate_reports.py`, which writes them
 
 | Evaluation | Result |
 |---|---|
-| Automated tests (`pytest`, project `.venv`) | 867 passed, 0 failed; 12 skipped (the opt-in live model smoke tests) |
+| Automated tests (`pytest`, project `.venv`) | 926 passed, 0 failed; 12 skipped (the opt-in live model smoke tests) |
 | Golden dataset | 116 / 116 passed, 0 safety violations |
 | Mutation testing | 4 / 4 broken variants caught; the real agent fails no test |
 | Compatibility | 9,688 conversations: 3,890 identical, 640 accepted refund-intent changes, 5,158 approved handoff UX changes, **0 unexpected** |

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { ShoppingBasket } from 'lucide-react'
 import { formatTime } from '../format.js'
 import { ResponseCard } from './Cards.jsx'
@@ -32,7 +33,14 @@ export function Message({ message, onReply }) {
   )
 }
 
+const SLOW_REPLY_MS = 4000 // a refund can be waiting for a team member's approval
+
 export function TypingIndicator() {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_REPLY_MS)
+    return () => clearTimeout(timer)
+  }, [])
   return (
     <div className="message from-agent" role="status" aria-label="Support is typing">
       <AgentAvatar />
@@ -42,6 +50,11 @@ export function TypingIndicator() {
           <span />
           <span />
         </div>
+        {slow && (
+          <p className="typing-hint">
+            If your refund needs a team member's approval, this can take up to 2 minutes.
+          </p>
+        )}
       </div>
     </div>
   )
