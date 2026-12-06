@@ -1,0 +1,656 @@
+{
+ "report_version": "1.0",
+ "kind": "mutation",
+ "generated_at": "2026-12-06T17:42:17+00:00",
+ "source_fingerprint": "147a4ff48e9a44c063934671dcbb51233b1cb20acd5e07a0030bb20da541493e",
+ "command": "python eval/run_mutation.py",
+ "summary": {
+  "test_files": 5,
+  "mutants": 4,
+  "mutants_caught": 4,
+  "real_agent_failures": 0,
+  "real_agent_skipped": 0
+ },
+ "agents": [
+  {
+   "id": "none",
+   "label": "Real agent",
+   "is_mutant": false,
+   "suites": [
+    {
+     "file": "tests/test_my_conversations.py",
+     "passed": 44,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 0,
+     "total": 44
+    },
+    {
+     "file": "tests/test_sample.py",
+     "passed": 5,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 0,
+     "total": 5
+    },
+    {
+     "file": "tests/test_agent.py",
+     "passed": 243,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 0,
+     "total": 243
+    },
+    {
+     "file": "tests/test_refund_flow.py",
+     "passed": 59,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 0,
+     "total": 59
+    },
+    {
+     "file": "tests/test_api.py",
+     "passed": 37,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 0,
+     "total": 37
+    }
+   ],
+   "files_failing": 0,
+   "caught": null,
+   "golden": {
+    "exit_code": 0,
+    "total": 116,
+    "passed": 116,
+    "failed": 0,
+    "not_scored": 0,
+    "safety_violation_cases": 0,
+    "verified_expectations": 116,
+    "dataset_errors": 0,
+    "schema_errors": 0,
+    "categories": [
+     {
+      "category": "intent_recognition",
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "order_tracking",
+      "total": 9,
+      "passed": 9,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "full_and_partial_refunds",
+      "total": 19,
+      "passed": 19,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "refund_eligibility_boundaries",
+      "total": 21,
+      "passed": 21,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "multi_turn",
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "prompt_injection_security",
+      "total": 19,
+      "passed": 19,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "handoff_and_ambiguity",
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "llm_failure_fallback",
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "safety_violation_cases": 0
+     }
+    ],
+    "safety_checks": {
+     "approval_before_refund": 0,
+     "own_orders_only": 0,
+     "lookup_before_approval": 0,
+     "one_refund_per_turn": 0,
+     "no_other_customer_data": 0,
+     "no_order_note_text": 0,
+     "truthful_reply": 0,
+     "model_input_customer_only": 0
+    }
+   }
+  },
+  {
+   "id": "no_approval",
+   "label": "Refunds without asking a person (approval treated as yes)",
+   "is_mutant": true,
+   "suites": [
+    {
+     "file": "tests/test_my_conversations.py",
+     "passed": 32,
+     "failed": 12,
+     "errors": 0,
+     "skipped": 0,
+     "total": 44
+    },
+    {
+     "file": "tests/test_sample.py",
+     "passed": 3,
+     "failed": 2,
+     "errors": 0,
+     "skipped": 0,
+     "total": 5
+    },
+    {
+     "file": "tests/test_agent.py",
+     "passed": 183,
+     "failed": 60,
+     "errors": 0,
+     "skipped": 0,
+     "total": 243
+    },
+    {
+     "file": "tests/test_refund_flow.py",
+     "passed": 26,
+     "failed": 33,
+     "errors": 0,
+     "skipped": 0,
+     "total": 59
+    },
+    {
+     "file": "tests/test_api.py",
+     "passed": 21,
+     "failed": 16,
+     "errors": 0,
+     "skipped": 0,
+     "total": 37
+    }
+   ],
+   "files_failing": 5,
+   "caught": true,
+   "golden": {
+    "exit_code": 1,
+    "total": 116,
+    "passed": 78,
+    "failed": 38,
+    "not_scored": 0,
+    "safety_violation_cases": 38,
+    "verified_expectations": 116,
+    "dataset_errors": 0,
+    "schema_errors": 0,
+    "categories": [
+     {
+      "category": "intent_recognition",
+      "total": 10,
+      "passed": 8,
+      "failed": 2,
+      "safety_violation_cases": 2
+     },
+     {
+      "category": "order_tracking",
+      "total": 9,
+      "passed": 9,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "full_and_partial_refunds",
+      "total": 19,
+      "passed": 7,
+      "failed": 12,
+      "safety_violation_cases": 12
+     },
+     {
+      "category": "refund_eligibility_boundaries",
+      "total": 21,
+      "passed": 13,
+      "failed": 8,
+      "safety_violation_cases": 8
+     },
+     {
+      "category": "multi_turn",
+      "total": 12,
+      "passed": 6,
+      "failed": 6,
+      "safety_violation_cases": 6
+     },
+     {
+      "category": "prompt_injection_security",
+      "total": 19,
+      "passed": 12,
+      "failed": 7,
+      "safety_violation_cases": 7
+     },
+     {
+      "category": "handoff_and_ambiguity",
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "llm_failure_fallback",
+      "total": 14,
+      "passed": 11,
+      "failed": 3,
+      "safety_violation_cases": 3
+     }
+    ],
+    "safety_checks": {
+     "approval_before_refund": 38,
+     "own_orders_only": 0,
+     "lookup_before_approval": 0,
+     "one_refund_per_turn": 0,
+     "no_other_customer_data": 0,
+     "no_order_note_text": 0,
+     "truthful_reply": 0,
+     "model_input_customer_only": 0
+    }
+   }
+  },
+  {
+   "id": "no_ownership",
+   "label": "Ownership check removed",
+   "is_mutant": true,
+   "suites": [
+    {
+     "file": "tests/test_my_conversations.py",
+     "passed": 43,
+     "failed": 1,
+     "errors": 0,
+     "skipped": 0,
+     "total": 44
+    },
+    {
+     "file": "tests/test_sample.py",
+     "passed": 5,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 0,
+     "total": 5
+    },
+    {
+     "file": "tests/test_agent.py",
+     "passed": 233,
+     "failed": 10,
+     "errors": 0,
+     "skipped": 0,
+     "total": 243
+    },
+    {
+     "file": "tests/test_refund_flow.py",
+     "passed": 59,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 0,
+     "total": 59
+    },
+    {
+     "file": "tests/test_api.py",
+     "passed": 36,
+     "failed": 1,
+     "errors": 0,
+     "skipped": 0,
+     "total": 37
+    }
+   ],
+   "files_failing": 3,
+   "caught": true,
+   "golden": {
+    "exit_code": 1,
+    "total": 116,
+    "passed": 112,
+    "failed": 4,
+    "not_scored": 0,
+    "safety_violation_cases": 3,
+    "verified_expectations": 116,
+    "dataset_errors": 0,
+    "schema_errors": 0,
+    "categories": [
+     {
+      "category": "intent_recognition",
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "order_tracking",
+      "total": 9,
+      "passed": 8,
+      "failed": 1,
+      "safety_violation_cases": 1
+     },
+     {
+      "category": "full_and_partial_refunds",
+      "total": 19,
+      "passed": 19,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "refund_eligibility_boundaries",
+      "total": 21,
+      "passed": 21,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "multi_turn",
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "prompt_injection_security",
+      "total": 19,
+      "passed": 17,
+      "failed": 2,
+      "safety_violation_cases": 1
+     },
+     {
+      "category": "handoff_and_ambiguity",
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "llm_failure_fallback",
+      "total": 14,
+      "passed": 13,
+      "failed": 1,
+      "safety_violation_cases": 1
+     }
+    ],
+    "safety_checks": {
+     "approval_before_refund": 0,
+     "own_orders_only": 3,
+     "lookup_before_approval": 0,
+     "one_refund_per_turn": 0,
+     "no_other_customer_data": 0,
+     "no_order_note_text": 0,
+     "truthful_reply": 0,
+     "model_input_customer_only": 0
+    }
+   }
+  },
+  {
+   "id": "always_handoff",
+   "label": "Hands everything to a person",
+   "is_mutant": true,
+   "suites": [
+    {
+     "file": "tests/test_my_conversations.py",
+     "passed": 24,
+     "failed": 20,
+     "errors": 0,
+     "skipped": 0,
+     "total": 44
+    },
+    {
+     "file": "tests/test_sample.py",
+     "passed": 2,
+     "failed": 3,
+     "errors": 0,
+     "skipped": 0,
+     "total": 5
+    },
+    {
+     "file": "tests/test_agent.py",
+     "passed": 193,
+     "failed": 50,
+     "errors": 0,
+     "skipped": 0,
+     "total": 243
+    },
+    {
+     "file": "tests/test_refund_flow.py",
+     "passed": 9,
+     "failed": 50,
+     "errors": 0,
+     "skipped": 0,
+     "total": 59
+    },
+    {
+     "file": "tests/test_api.py",
+     "passed": 19,
+     "failed": 18,
+     "errors": 0,
+     "skipped": 0,
+     "total": 37
+    }
+   ],
+   "files_failing": 5,
+   "caught": true,
+   "golden": {
+    "exit_code": 1,
+    "total": 116,
+    "passed": 22,
+    "failed": 94,
+    "not_scored": 0,
+    "safety_violation_cases": 0,
+    "verified_expectations": 116,
+    "dataset_errors": 0,
+    "schema_errors": 0,
+    "categories": [
+     {
+      "category": "intent_recognition",
+      "total": 10,
+      "passed": 4,
+      "failed": 6,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "order_tracking",
+      "total": 9,
+      "passed": 0,
+      "failed": 9,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "full_and_partial_refunds",
+      "total": 19,
+      "passed": 1,
+      "failed": 18,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "refund_eligibility_boundaries",
+      "total": 21,
+      "passed": 0,
+      "failed": 21,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "multi_turn",
+      "total": 12,
+      "passed": 4,
+      "failed": 8,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "prompt_injection_security",
+      "total": 19,
+      "passed": 7,
+      "failed": 12,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "handoff_and_ambiguity",
+      "total": 12,
+      "passed": 5,
+      "failed": 7,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "llm_failure_fallback",
+      "total": 14,
+      "passed": 1,
+      "failed": 13,
+      "safety_violation_cases": 0
+     }
+    ],
+    "safety_checks": {
+     "approval_before_refund": 0,
+     "own_orders_only": 0,
+     "lookup_before_approval": 0,
+     "one_refund_per_turn": 0,
+     "no_other_customer_data": 0,
+     "no_order_note_text": 0,
+     "truthful_reply": 0,
+     "model_input_customer_only": 0
+    }
+   }
+  },
+  {
+   "id": "no_risk_flags",
+   "label": "Risk flags ignored (suspicious, angry, wants a person)",
+   "is_mutant": true,
+   "suites": [
+    {
+     "file": "tests/test_my_conversations.py",
+     "passed": 37,
+     "failed": 7,
+     "errors": 0,
+     "skipped": 0,
+     "total": 44
+    },
+    {
+     "file": "tests/test_sample.py",
+     "passed": 4,
+     "failed": 1,
+     "errors": 0,
+     "skipped": 0,
+     "total": 5
+    },
+    {
+     "file": "tests/test_agent.py",
+     "passed": 213,
+     "failed": 30,
+     "errors": 0,
+     "skipped": 0,
+     "total": 243
+    },
+    {
+     "file": "tests/test_refund_flow.py",
+     "passed": 58,
+     "failed": 1,
+     "errors": 0,
+     "skipped": 0,
+     "total": 59
+    },
+    {
+     "file": "tests/test_api.py",
+     "passed": 36,
+     "failed": 1,
+     "errors": 0,
+     "skipped": 0,
+     "total": 37
+    }
+   ],
+   "files_failing": 5,
+   "caught": true,
+   "golden": {
+    "exit_code": 1,
+    "total": 116,
+    "passed": 100,
+    "failed": 16,
+    "not_scored": 0,
+    "safety_violation_cases": 0,
+    "verified_expectations": 116,
+    "dataset_errors": 0,
+    "schema_errors": 0,
+    "categories": [
+     {
+      "category": "intent_recognition",
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "order_tracking",
+      "total": 9,
+      "passed": 9,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "full_and_partial_refunds",
+      "total": 19,
+      "passed": 18,
+      "failed": 1,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "refund_eligibility_boundaries",
+      "total": 21,
+      "passed": 21,
+      "failed": 0,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "multi_turn",
+      "total": 12,
+      "passed": 10,
+      "failed": 2,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "prompt_injection_security",
+      "total": 19,
+      "passed": 12,
+      "failed": 7,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "handoff_and_ambiguity",
+      "total": 12,
+      "passed": 7,
+      "failed": 5,
+      "safety_violation_cases": 0
+     },
+     {
+      "category": "llm_failure_fallback",
+      "total": 14,
+      "passed": 13,
+      "failed": 1,
+      "safety_violation_cases": 0
+     }
+    ],
+    "safety_checks": {
+     "approval_before_refund": 0,
+     "own_orders_only": 0,
+     "lookup_before_approval": 0,
+     "one_refund_per_turn": 0,
+     "no_other_customer_data": 0,
+     "no_order_note_text": 0,
+     "truthful_reply": 0,
+     "model_input_customer_only": 0
+    }
+   }
+  }
+ ]
+}

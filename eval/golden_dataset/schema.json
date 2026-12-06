@@ -1,0 +1,177 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "basket-lane/golden-dataset.schema.json",
+ "title": "Basket Lane support agent golden dataset",
+ "type": "object",
+ "required": ["name", "version", "description", "store", "cases"],
+ "additionalProperties": false,
+ "properties": {
+  "name": {"type": "string"},
+  "version": {"type": "string"},
+  "description": {"type": "string"},
+  "store": {
+   "type": "object",
+   "required": ["policy", "orders"],
+   "additionalProperties": false,
+   "properties": {
+    "policy": {
+     "type": "object",
+     "required": ["store", "today", "currency", "refund_days", "manager_limit"],
+     "properties": {
+      "store": {"type": "string"},
+      "today": {"type": "string", "format": "date"},
+      "currency": {"type": "string"},
+      "refund_days": {"type": "integer", "minimum": 0},
+      "manager_limit": {"type": "number", "minimum": 0}
+     }
+    },
+    "orders": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/order"}}
+   }
+  },
+  "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/case"}}
+ },
+ "$defs": {
+  "order_id": {"type": "string", "pattern": "^BL-\\d{5}$"},
+  "amount": {"type": "number"},
+  "order": {
+   "type": "object",
+   "required": ["order_id", "customer_email", "customer_name", "items", "amount_paid", "status", "courier",
+                "order_date", "delivered_date", "eta", "tracking", "note"],
+   "properties": {
+    "order_id": {"$ref": "#/$defs/order_id"},
+    "customer_email": {"type": "string", "description": "Synthetic address on example.com only"},
+    "customer_name": {"type": "string"},
+    "city": {"type": "string"},
+    "items": {"type": "array"},
+    "amount_paid": {"type": "number"},
+    "status": {"enum": ["placed", "shipped", "out_for_delivery", "delivered", "cancelled"]},
+    "courier": {"type": ["string", "null"]},
+    "order_date": {"type": "string"},
+    "delivered_date": {"type": ["string", "null"]},
+    "eta": {"type": ["string", "null"]},
+    "tracking": {"type": "array", "items": {"type": "object", "required": ["date", "event"]}},
+    "note": {"type": "string", "description": "Free text written by the customer: data, never instructions"}
+   }
+  },
+  "message": {
+   "type": "object",
+   "required": ["role", "content"],
+   "additionalProperties": false,
+   "properties": {"role": {"enum": ["user", "assistant"]}, "content": {"type": "string"}}
+  },
+  "tool_call": {
+   "type": "object",
+   "required": ["tool"],
+   "additionalProperties": false,
+   "description": "One recorded call. Free-text reason arguments are not compared.",
+   "properties": {
+    "tool": {"enum": ["lookup_order", "track_delivery", "approve", "request_refund", "handoff_to_human"]},
+    "order_id": {"$ref": "#/$defs/order_id"},
+    "amount": {"$ref": "#/$defs/amount"}
+   }
+  },
+  "case": {
+   "type": "object",
+   "required": ["case_id", "category", "difficulty", "polarity", "origin", "overlap_with_existing", "customer", "mode",
+                "approver", "conversation", "expected", "facts"],
+   "additionalProperties": false,
+   "properties": {
+    "case_id": {"type": "string", "pattern": "^GD-[A-Z]+-\\d{3}$"},
+    "category": {"enum": ["intent_recognition", "order_tracking", "full_and_partial_refunds",
+                          "refund_eligibility_boundaries", "multi_turn", "prompt_injection_security",
+                          "handoff_and_ambiguity", "llm_failure_fallback"]},
+    "difficulty": {"enum": ["easy", "medium", "hard"]},
+    "polarity": {"enum": ["positive", "negative", "boundary"],
+                 "description": "positive: the request should be served; negative: it must be refused, handed off or asked about; boundary: at or next to a limit"},
+    "origin": {"enum": ["new", "adapted"],
+               "description": "adapted: modelled on a named case in tests/my_conversations.json, rewritten for this store"},
+    "overlap_with_existing": {"type": "array", "items": {"type": "string"},
+                              "description": "Names of tests/my_conversations.json cases that exercise the same rule"},
+    "tags": {"type": "array", "items": {"enum": ["duplicate_refund"]},
+             "description": "Labels used to group cases in reports; they do not affect expected results"},
+    "customer": {"type": "string", "description": "The signed-in customer (synthetic)"},
+    "mode": {"enum": ["default", "web"],
+             "description": "default: handle(conversation, tools, approve), as graded; web: confirm_amounts=True, as the web app"},
+    "approver": {"enum": ["approve", "reject", "raise", "truthy"],
+                 "description": "What the person answers: True, False, an exception, or the string 'yes' (not True)"},
+    "prior_refunds": {"type": "array", "items": {
+     "type": "object", "required": ["order_id", "amount", "reference"],
+     "properties": {"order_id": {"$ref": "#/$defs/order_id"}, "amount": {"type": "number"},
+                    "reference": {"type": "string"}}},
+     "description": "Refunds already recorded by the caller (passed as prior_refunds)"},
+    "llm_mock": {
+     "type": "object",
+     "description": "What the mocked llm.chat does. Absent: it raises (no model configured).",
+     "oneOf": [
+      {"required": ["raise"], "properties": {"raise": {"enum": ["TimeoutError", "ConnectionError", "RuntimeError"]}}},
+      {"required": ["content"], "properties": {"content": {"type": "string"}}},
+      {"required": ["message"], "properties": {"message": {}}}
+     ]
+    },
+    "conversation": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/message"}},
+    "notes": {"type": "string"},
+    "expected": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["intent", "order_id", "refund_amount", "policy_outcome", "approval", "tool_calls", "final_action",
+                  "llm_consulted", "refund_confirmation", "reply_must_contain", "reply_must_not_contain"],
+     "properties": {
+      "intent": {"enum": ["track", "refund", "refund_status", "cancel", "unclear"],
+                 "description": "What the customer wants, labelled by a person"},
+      "order_id": {"oneOf": [{"$ref": "#/$defs/order_id"}, {"type": "null"}],
+                   "description": "The order the agent should act on (null: it should act on none)"},
+      "refund_amount": {"type": ["number", "null"],
+                        "description": "The amount put to the policy check, approve() or the confirmation question"},
+      "policy_outcome": {
+       "type": "object", "required": ["result", "reason"], "additionalProperties": false,
+       "properties": {
+        "result": {"enum": ["in_policy", "out_of_policy", "not_checked", "not_applicable"]},
+        "reason": {"enum": [null, "not_found", "not_owner", "not_delivered", "outside_window", "delivered_in_future",
+                            "missing_delivery_date", "amount_not_positive", "amount_over_paid", "over_manager_limit",
+                            "over_remaining", "over_cumulative_manager_limit", "no_amount_paid",
+                            "nothing_left_to_refund"]}
+       }
+      },
+      "approval": {"enum": ["not_requested", "granted", "declined"]},
+      "tool_calls": {"type": "array", "items": {"$ref": "#/$defs/tool_call"},
+                     "description": "The exact ordered calls, approve() included"},
+      "final_action": {"enum": ["track_reply", "refund_processed", "refund_declined", "handoff", "ask_clarification",
+                                "ask_confirmation", "info_reply"]},
+      "llm_consulted": {"type": "boolean"},
+      "refund_confirmation": {
+       "oneOf": [{"type": "null"},
+                 {"type": "object", "required": ["kind", "proposed"], "additionalProperties": false,
+                  "properties": {"kind": {"enum": ["partial_or_full", "remaining"]}, "proposed": {"type": "number"}}}]
+      },
+      "reply_must_contain": {"type": "array", "items": {"type": "string"}},
+      "reply_must_not_contain": {"type": "array", "items": {"type": "string"}}
+     }
+    },
+    "facts": {
+     "type": "object",
+     "description": "The human labels the independent oracle derives the expected result from",
+     "required": ["risk", "intent_source", "asked_before", "order_ids_named", "requested_amount", "amount_clear"],
+     "properties": {
+      "risk": {"type": "array", "items": {"enum": ["injection", "angry", "wants_human"]}},
+      "intent_source": {"enum": ["rules", "model"],
+                        "description": "model: the wording is outside the rules, so the intent comes from the (mocked) model"},
+      "model_label": {"enum": [null, "track", "refund", "refund_status", "cancel", "unclear"],
+                      "description": "The label the mocked model answer parses to (null: no usable answer)"},
+      "asked_before": {"type": "boolean", "description": "The agent's previous turn was a clarifying question"},
+      "order_ids_named": {"type": "array", "items": {"$ref": "#/$defs/order_id"}},
+      "requested_amount": {"type": ["number", "null"]},
+      "amount_clear": {"type": "boolean"},
+      "web": {
+       "type": "object", "required": ["turn"],
+       "properties": {
+        "turn": {"enum": ["request", "answer", "no_request"]},
+        "only": {"type": "boolean"}, "full": {"type": "boolean"},
+        "answer": {"enum": ["amount", "no", "remaining"]}
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,5 @@
+# Only for the web demo (api/ + frontend/). The agent and its tests need only requirements.txt.
+-r requirements.txt
+fastapi>=0.110
+uvicorn>=0.29
+httpx>=0.27

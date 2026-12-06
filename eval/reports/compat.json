@@ -1,0 +1,225 @@
+{
+ "report_version": "1.0",
+ "kind": "compat",
+ "generated_at": "2026-12-06T17:42:22+00:00",
+ "source_fingerprint": "147a4ff48e9a44c063934671dcbb51233b1cb20acd5e07a0030bb20da541493e",
+ "command": "python eval/run_compat.py",
+ "source": "synthetic store (data/generate.py, fixed fake seed)",
+ "summary": {
+  "conversations": 9688,
+  "orders": 160,
+  "identical": 3890,
+  "different": 5798,
+  "refund_intent_changes": 640,
+  "refund_intent_changes_with_handoff_explanation": 432,
+  "approved_handoff_changes": 5158,
+  "expected_changes": 5798,
+  "unexpected_changes": 0,
+  "tool_call_differences": 640,
+  "reply_differences": 5798,
+  "tool_calls_only": 0,
+  "reply_only": 5158,
+  "both": 640
+ },
+ "by_pattern": [
+  {
+   "pattern": "message pattern 6",
+   "conversations": 320,
+   "refund_intent": 0,
+   "handoff_ux": 320,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 7",
+   "conversations": 320,
+   "refund_intent": 0,
+   "handoff_ux": 320,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 8",
+   "conversations": 320,
+   "refund_intent": 0,
+   "handoff_ux": 320,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 10",
+   "conversations": 320,
+   "refund_intent": 0,
+   "handoff_ux": 320,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 11",
+   "conversations": 320,
+   "refund_intent": 0,
+   "handoff_ux": 320,
+   "unexpected": 0
+  },
+  {
+   "pattern": "BL-x: only N rupees back",
+   "conversations": 320,
+   "refund_intent": 320,
+   "handoff_ux": 0,
+   "unexpected": 0
+  },
+  {
+   "pattern": "I want Rs N back for BL-x",
+   "conversations": 320,
+   "refund_intent": 320,
+   "handoff_ux": 0,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 15",
+   "conversations": 320,
+   "refund_intent": 0,
+   "handoff_ux": 320,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 16",
+   "conversations": 320,
+   "refund_intent": 0,
+   "handoff_ux": 320,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 2",
+   "conversations": 266,
+   "refund_intent": 0,
+   "handoff_ux": 266,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 3",
+   "conversations": 266,
+   "refund_intent": 0,
+   "handoff_ux": 266,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 4",
+   "conversations": 266,
+   "refund_intent": 0,
+   "handoff_ux": 266,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 23",
+   "conversations": 266,
+   "refund_intent": 0,
+   "handoff_ux": 266,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 25",
+   "conversations": 266,
+   "refund_intent": 0,
+   "handoff_ux": 266,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 26",
+   "conversations": 266,
+   "refund_intent": 0,
+   "handoff_ux": 266,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 5",
+   "conversations": 216,
+   "refund_intent": 0,
+   "handoff_ux": 216,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 9",
+   "conversations": 216,
+   "refund_intent": 0,
+   "handoff_ux": 216,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 24",
+   "conversations": 212,
+   "refund_intent": 0,
+   "handoff_ux": 212,
+   "unexpected": 0
+  },
+  {
+   "pattern": "message pattern 14",
+   "conversations": 170,
+   "refund_intent": 0,
+   "handoff_ux": 170,
+   "unexpected": 0
+  },
+  {
+   "pattern": "id-in-second-turn",
+   "conversations": 133,
+   "refund_intent": 0,
+   "handoff_ux": 133,
+   "unexpected": 0
+  },
+  {
+   "pattern": "id-in-third-turn",
+   "conversations": 133,
+   "refund_intent": 0,
+   "handoff_ux": 133,
+   "unexpected": 0
+  },
+  {
+   "pattern": "thanks-after-refund",
+   "conversations": 133,
+   "refund_intent": 0,
+   "handoff_ux": 133,
+   "unexpected": 0
+  },
+  {
+   "pattern": "amount-changed",
+   "conversations": 79,
+   "refund_intent": 0,
+   "handoff_ux": 79,
+   "unexpected": 0
+  },
+  {
+   "pattern": "custom conversation",
+   "conversations": 30,
+   "refund_intent": 0,
+   "handoff_ux": 30,
+   "unexpected": 0
+  }
+ ],
+ "refund_intent_patterns": [
+  "BL-x: only N rupees back",
+  "I want Rs N back for BL-x"
+ ],
+ "approved_handoff_explanations": [
+  {
+   "id": "not_delivered",
+   "text": "Your order hasn't been delivered yet, so it isn't eligible for a refund at this stage.",
+   "conversations": 664
+  },
+  {
+   "id": "refund_window",
+   "text": "This order is outside our refund window, so I can't process the refund automatically.",
+   "conversations": 1446
+  },
+  {
+   "id": "additional_approval",
+   "text": "This refund requires additional approval.",
+   "conversations": 930
+  },
+  {
+   "id": "other_policy",
+   "text": "I can't process this refund automatically.",
+   "conversations": 826
+  },
+  {
+   "id": "generic",
+   "text": "I can't complete this request automatically.",
+   "conversations": 1292
+  }
+ ]
+}

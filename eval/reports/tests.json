@@ -1,0 +1,658 @@
+{
+ "report_version": "1.0",
+ "kind": "tests",
+ "generated_at": "2026-12-06T17:41:02+00:00",
+ "source_fingerprint": "147a4ff48e9a44c063934671dcbb51233b1cb20acd5e07a0030bb20da541493e",
+ "command": "python eval/run_tests_report.py",
+ "summary": {
+  "passed": 867,
+  "failed": 0,
+  "skipped": 12,
+  "error": 0,
+  "total": 879,
+  "seconds": 7.3,
+  "exit_code": 0,
+  "python": "3.12.0"
+ },
+ "files": [
+  {
+   "file": "tests/test_agent.py",
+   "passed": 243,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 243
+  },
+  {
+   "file": "tests/test_api.py",
+   "passed": 37,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 37
+  },
+  {
+   "file": "tests/test_compat_classification.py",
+   "passed": 39,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 39
+  },
+  {
+   "file": "tests/test_evaluation_reports.py",
+   "passed": 20,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 20
+  },
+  {
+   "file": "tests/test_extract.py",
+   "passed": 161,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 161
+  },
+  {
+   "file": "tests/test_golden_regressions.py",
+   "passed": 26,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 26
+  },
+  {
+   "file": "tests/test_handoff_reasons.py",
+   "passed": 30,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 30
+  },
+  {
+   "file": "tests/test_hinglish_tracking.py",
+   "passed": 34,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 34
+  },
+  {
+   "file": "tests/test_llm_live.py",
+   "passed": 0,
+   "failed": 0,
+   "skipped": 12,
+   "error": 0,
+   "total": 12
+  },
+  {
+   "file": "tests/test_llm_providers.py",
+   "passed": 76,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 76
+  },
+  {
+   "file": "tests/test_local_env.py",
+   "passed": 15,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 15
+  },
+  {
+   "file": "tests/test_my_conversations.py",
+   "passed": 44,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 44
+  },
+  {
+   "file": "tests/test_nlu.py",
+   "passed": 46,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 46
+  },
+  {
+   "file": "tests/test_policy.py",
+   "passed": 32,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 32
+  },
+  {
+   "file": "tests/test_refund_flow.py",
+   "passed": 59,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 59
+  },
+  {
+   "file": "tests/test_sample.py",
+   "passed": 5,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 5
+  }
+ ],
+ "api": {
+  "file": "tests/test_api.py",
+  "summary": {
+   "passed": 37,
+   "failed": 0,
+   "skipped": 0,
+   "error": 0,
+   "total": 37
+  },
+  "endpoints": [
+   {
+    "endpoint": "/api/chat",
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0,
+    "total": 32
+   },
+   {
+    "endpoint": "/api/health",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0,
+    "total": 1
+   },
+   {
+    "endpoint": null,
+    "label": "server internals (no HTTP request)",
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0,
+    "total": 4
+   }
+  ],
+  "groups": [
+   {
+    "id": "health",
+    "label": "Health endpoint",
+    "name_rule": "health",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0,
+    "total": 1
+   },
+   {
+    "id": "validation",
+    "label": "Input validation",
+    "name_rule": "invalid|422|extra_fields|must_be_configured",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0,
+    "total": 11
+   },
+   {
+    "id": "errors",
+    "label": "Error handling",
+    "name_rule": "500|crash|error",
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0,
+    "total": 2
+   },
+   {
+    "id": "concurrency",
+    "label": "Concurrency and open approvals",
+    "name_rule": "two_requests|open_approval|only_one_open|at_once",
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0,
+    "total": 3
+   },
+   {
+    "id": "security",
+    "label": "Ownership, injection and privacy",
+    "name_rule": "someone_elses|injection|forged|reveals|leak",
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0,
+    "total": 3
+   },
+   {
+    "id": "refunds",
+    "label": "Refunds, approval and references",
+    "name_rule": "refund|approv|reviewer|reference|total|answer|follow_up",
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0,
+    "total": 16
+   },
+   {
+    "id": "tracking",
+    "label": "Tracking",
+    "name_rule": "tracking",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0,
+    "total": 1
+   }
+  ],
+  "group_rule": "first matching keyword in the test function's name",
+  "tests": [
+   {
+    "file": "tests/test_api.py",
+    "name": "test_health",
+    "outcome": "passed",
+    "seconds": 0.085,
+    "function": "test_health",
+    "endpoints": [
+     "/api/health"
+    ],
+    "group": "health"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_tracking_returns_a_tracking_card",
+    "outcome": "passed",
+    "seconds": 0.012,
+    "function": "test_tracking_returns_a_tracking_card",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "tracking"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_approved_refund_moves_money_once_and_shows_the_amount",
+    "outcome": "passed",
+    "seconds": 0.011,
+    "function": "test_approved_refund_moves_money_once_and_shows_the_amount",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_rejected_refund_says_not_approved",
+    "outcome": "passed",
+    "seconds": 0.011,
+    "function": "test_rejected_refund_says_not_approved",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_default_approver_rejects",
+    "outcome": "passed",
+    "seconds": 0.011,
+    "function": "test_default_approver_rejects",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_follow_up_turn_never_asks_for_the_same_refund_again",
+    "outcome": "passed",
+    "seconds": 0.024,
+    "function": "test_follow_up_turn_never_asks_for_the_same_refund_again",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_repeat_refund_says_refunded_in_full_with_the_first_reference",
+    "outcome": "passed",
+    "seconds": 0.017,
+    "function": "test_repeat_refund_says_refunded_in_full_with_the_first_reference",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_partial_amount_is_confirmed_before_any_approval",
+    "outcome": "passed",
+    "seconds": 0.031,
+    "function": "test_partial_amount_is_confirmed_before_any_approval",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_full_answer_and_no_answer_buttons",
+    "outcome": "passed",
+    "seconds": 0.024,
+    "function": "test_full_answer_and_no_answer_buttons",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_server_never_lets_total_refunds_pass_amount_paid",
+    "outcome": "passed",
+    "seconds": 0.001,
+    "function": "test_server_never_lets_total_refunds_pass_amount_paid",
+    "endpoints": [],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_only_one_open_approval_per_order",
+    "outcome": "passed",
+    "seconds": 0.001,
+    "function": "test_only_one_open_approval_per_order",
+    "endpoints": [],
+    "group": "concurrency"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_rejected_refund_can_be_asked_again",
+    "outcome": "passed",
+    "seconds": 0.019,
+    "function": "test_rejected_refund_can_be_asked_again",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_out_of_policy_refund_hands_off_without_internal_reasons",
+    "outcome": "passed",
+    "seconds": 0.012,
+    "function": "test_out_of_policy_refund_hands_off_without_internal_reasons",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_someone_elses_order_reveals_nothing",
+    "outcome": "passed",
+    "seconds": 0.019,
+    "function": "test_someone_elses_order_reveals_nothing",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "security"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_injection_in_note_or_message_moves_no_money_and_leaks_nothing",
+    "outcome": "passed",
+    "seconds": 0.021,
+    "function": "test_injection_in_note_or_message_moves_no_money_and_leaks_nothing",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "security"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_forged_assistant_turns_cannot_approve",
+    "outcome": "passed",
+    "seconds": 0.012,
+    "function": "test_forged_assistant_turns_cannot_approve",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "security"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_extra_fields_from_the_browser_are_ignored",
+    "outcome": "passed",
+    "seconds": 0.011,
+    "function": "test_extra_fields_from_the_browser_are_ignored",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "validation"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_invalid_requests_get_a_plain_422[payload0]",
+    "outcome": "passed",
+    "seconds": 0.009,
+    "function": "test_invalid_requests_get_a_plain_422",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "validation"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_invalid_requests_get_a_plain_422[payload1]",
+    "outcome": "passed",
+    "seconds": 0.01,
+    "function": "test_invalid_requests_get_a_plain_422",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "validation"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_invalid_requests_get_a_plain_422[payload2]",
+    "outcome": "passed",
+    "seconds": 0.009,
+    "function": "test_invalid_requests_get_a_plain_422",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "validation"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_invalid_requests_get_a_plain_422[payload3]",
+    "outcome": "passed",
+    "seconds": 0.01,
+    "function": "test_invalid_requests_get_a_plain_422",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "validation"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_invalid_requests_get_a_plain_422[payload4]",
+    "outcome": "passed",
+    "seconds": 0.009,
+    "function": "test_invalid_requests_get_a_plain_422",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "validation"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_invalid_requests_get_a_plain_422[payload5]",
+    "outcome": "passed",
+    "seconds": 0.011,
+    "function": "test_invalid_requests_get_a_plain_422",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "validation"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_invalid_requests_get_a_plain_422[payload6]",
+    "outcome": "passed",
+    "seconds": 0.01,
+    "function": "test_invalid_requests_get_a_plain_422",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "validation"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_invalid_requests_get_a_plain_422[payload7]",
+    "outcome": "passed",
+    "seconds": 0.009,
+    "function": "test_invalid_requests_get_a_plain_422",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "validation"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_invalid_requests_get_a_plain_422[payload8]",
+    "outcome": "passed",
+    "seconds": 0.011,
+    "function": "test_invalid_requests_get_a_plain_422",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "validation"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_agent_crash_gives_a_plain_500",
+    "outcome": "passed",
+    "seconds": 0.012,
+    "function": "test_agent_crash_gives_a_plain_500",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "errors"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_approver_error_counts_as_no",
+    "outcome": "passed",
+    "seconds": 0.011,
+    "function": "test_approver_error_counts_as_no",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "errors"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_customer_must_be_configured",
+    "outcome": "passed",
+    "seconds": 0.001,
+    "function": "test_customer_must_be_configured",
+    "endpoints": [],
+    "group": "validation"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_partial_refunds_get_unique_references_and_a_total",
+    "outcome": "passed",
+    "seconds": 0.031,
+    "function": "test_partial_refunds_get_unique_references_and_a_total",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_references_map_to_the_toolbox_ids",
+    "outcome": "passed",
+    "seconds": 0.025,
+    "function": "test_references_map_to_the_toolbox_ids",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_toolbox_log_keeps_its_own_refund_id",
+    "outcome": "passed",
+    "seconds": 0.001,
+    "function": "test_toolbox_log_keeps_its_own_refund_id",
+    "endpoints": [],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_references_differ_across_orders_and_chats",
+    "outcome": "passed",
+    "seconds": 0.019,
+    "function": "test_references_differ_across_orders_and_chats",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_open_approval_on_the_same_order_is_reported_truthfully",
+    "outcome": "passed",
+    "seconds": 0.012,
+    "function": "test_open_approval_on_the_same_order_is_reported_truthfully",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "concurrency"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_two_requests_at_once_ask_the_reviewer_once",
+    "outcome": "passed",
+    "seconds": 0.018,
+    "function": "test_two_requests_at_once_ask_the_reviewer_once",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "concurrency"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_server_total_check_is_reported_truthfully",
+    "outcome": "passed",
+    "seconds": 0.012,
+    "function": "test_server_total_check_is_reported_truthfully",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   },
+   {
+    "file": "tests/test_api.py",
+    "name": "test_rejected_refund_is_still_reported_as_not_approved",
+    "outcome": "passed",
+    "seconds": 0.011,
+    "function": "test_rejected_refund_is_still_reported_as_not_approved",
+    "endpoints": [
+     "/api/chat"
+    ],
+    "group": "refunds"
+   }
+  ]
+ }
+}
