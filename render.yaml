@@ -1,0 +1,47 @@
+# Render Blueprint: the FastAPI backend (Web Service) and the React + Vite frontend (Static Site).
+# The browser talks only to the static site; it proxies /api/* to the backend, so no CORS is needed.
+# Customer chat at /, read-only evaluation dashboard at /evaluation (reports from the committed eval/reports/*.json).
+services:
+  - type: web
+    name: basket-lane-api
+    runtime: python
+    plan: free
+    branch: main
+    # rootDir: repository root (the backend needs support/, api/, eval/ and data/)
+    # The store is generated from a public, made-up seed (render-demo@example.com is only the seed, not a customer):
+    # 160 synthetic orders, 16 fictional @example.com customers. The private local data/ store is never deployed.
+    buildCommand: pip install -r requirements-web.txt && python data/generate.py --me render-demo@example.com
+    startCommand: uvicorn api.main:create_app --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      # The signed-in demo customer: a customer in the generated store with 14 orders covering every scenario.
+      - key: BASKET_LANE_CUSTOMER
+        value: dev.das@example.com
+      # No person can answer approvals on Render ("console" needs a terminal): every refund request is refused.
+      - key: BASKET_LANE_APPROVAL
+        value: reject
+      # Groq/Gemini stay off (LLM_PROVIDERS unset) until rate limiting is added. To enable later, add
+      # LLM_PROVIDERS=groq,gemini and the GROQ_*/GEMINI_* keys as secrets in the Render dashboard.
+      # Do not set BASKET_LANE_DOTENV: there is no .env file on Render.
+
+  - type: web
+    name: basket-lane-web
+    runtime: static
+    branch: main
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+    routes:
+      # 1. API calls go to the backend. If Render gives the backend a different URL, change it here.
+      - type: rewrite
+        source: /api/*
+        destination: https://basket-lane-api.onrender.com/api/*
+      # 2. Single-page app fallback: direct links and refresh at /, /evaluation and /evaluation/<section>.
+      - type: rewrite
+        source: /*
+        destination: /index.html

@@ -125,3 +125,30 @@ clever code you can't explain.
 
 _Replace this with: how to run your agent (and which model, if any), what was hard, what you would improve, and how
 you used AI tools._
+
+## Deploying on Render
+
+`render.yaml` is a Render Blueprint for two services (Render dashboard: **New → Blueprint**, pick this repository):
+
+| Service | Type | What it serves |
+|---|---|---|
+| `basket-lane-api` | Web Service (Python) | FastAPI: `GET /api/health`, `POST /api/chat`, `GET /api/evaluation/reports` (read-only) |
+| `basket-lane-web` | Static Site (`frontend/`, publishes `dist`) | customer chat at `/`, evaluation dashboard at `/evaluation` |
+
+- **One origin for the browser.** The static site rewrites `/api/*` to the backend, then sends every other path to
+  `index.html`, so direct links and refreshes at `/evaluation/<section>` work. No CORS is needed. If Render gives the
+  backend a URL other than `https://basket-lane-api.onrender.com`, update the first rewrite in `render.yaml`.
+- **Demo data.** The backend build runs `python data/generate.py --me render-demo@example.com`. That address is only
+  the generator's seed: it makes a synthetic store of 160 orders and 16 fictional `@example.com` customers. The chat
+  is signed in as one of them, `dev.das@example.com` (14 orders covering tracking, refunds in and out of policy, the
+  manager limit and a cancelled order). Your own `data/` store is never deployed.
+- **Fixed demo date.** The demo store runs on a fixed date, 22 Sep 2026 (`policy.today`): refund windows and "today"
+  in replies use it, not the real date.
+- **Refunds are always refused** (`BASKET_LANE_APPROVAL=reject`): nobody can answer approvals on a server.
+- **No live model.** `LLM_PROVIDERS` is unset, so Groq and Gemini are off. Do not set `BASKET_LANE_DOTENV`; there
+  is no `.env` on Render. Enable the providers later only with rate limiting, and put the keys in Render as secrets.
+- **Evaluation dashboard.** It shows the committed `eval/reports/*.json`: offline results on synthetic data, not
+  production metrics. Visitors cannot run evaluations or change reports. After changing code or tests, run
+  `python eval/generate_reports.py` locally and push the reports. The dashboard marks a report stale when the code
+  has changed since or when it is more than 7 days old.
+- **Free plan:** the backend sleeps when idle, so the first request after a pause can take up to a minute.
