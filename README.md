@@ -2,7 +2,7 @@
 
 An intelligent customer support agent for e-commerce that handles order tracking, understands refund requests, validates store policies, and coordinates human-approved refunds.
 
-**AI handles customer conversations. Python enforces business rules. Humans control refund approvals.**
+**Rules handle the conversation, an optional model helps understand unclear messages, Python enforces the policy, and a person approves every refund.**
 
 [🌐 Live Demo](https://basket-lane-web.onrender.com) |
 [📊 Evaluation Dashboard](https://basket-lane-web.onrender.com/evaluation) |
@@ -26,7 +26,7 @@ The live demo uses preconfigured synthetic customer and order data. You can star
 | Order Tracking | `Track my order BL-24549` |
 | Delivery Status | `Where is my package?` |
 | Refund Request | `I want a refund for my order BL-30257` |
-| Policy Questions | `What is your refund policy?` |
+| Hinglish Tracking | `Mera order BL-24549 kahan hai?` |
 | Human Support | `I want to speak with a human agent` |
 
 ### Testing the Refund Workflow
@@ -57,13 +57,22 @@ It combines natural language understanding, deterministic business logic, and hu
 
 Customers can ask questions in English or Hinglish, track deliveries, and request refunds through a conversational interface. The agent interprets requests, retrieves order information, checks refund eligibility, and routes eligible refund requests to a protected staff approval desk.
 
-**The core principle: AI can recommend and prepare a refund, but it cannot authorize one.**
+How the work is divided:
+
+- **Deterministic rules** recognise most requests and make every workflow decision: what the customer wants, the order id, the amount, and whether to track, refund, ask or hand off.
+- **An optional model** only labels the intent when the rules cannot determine it. It never chooses tools, amounts or approvals.
+- **Python** validates ownership, the refund policy and the amount, and prepares the refund request.
+- **A person** explicitly authorizes every refund at the staff approval desk.
+
+The deployed public demo currently runs without a live model provider enabled, so it works on the rules alone.
+
+**The core principle: Python prepares a refund request only for an eligible order, and only a person can authorize it; neither the model nor the customer can.**
 
 ## Key Features
 
 | Feature                     | Description                                                            |
 | --------------------------- | ---------------------------------------------------------------------- |
-| AI-powered conversations    | Understands customer messages in English and Hinglish                  |
+| Rules-first conversations   | Understands English and Hinglish messages; an optional model labels intent the rules cannot read |
 | Order tracking              | Retrieves delivery status, courier information and expected delivery   |
 | Refund eligibility          | Validates ownership, delivery status, refund window and amount         |
 | Manager-limit enforcement   | Routes refunds exceeding the configured manager limit to human support |
@@ -88,7 +97,7 @@ The public demo uses synthetic customer and order data. The staff approval desk 
 
 ## System Architecture
 
-Basket Lane follows a hybrid architecture in which AI interprets customer intent while deterministic Python logic controls business decisions.
+Basket Lane follows a rules-first hybrid architecture: deterministic rules interpret most customer messages, an optional model labels only the intent the rules cannot determine, and Python controls every business decision.
 
 ```mermaid
 flowchart TD
@@ -166,11 +175,11 @@ Only eligible refunds are sent to the staff approval desk.
 | ------------------ | ---------------------------------------------------------------------------- |
 | Backend            | Python, FastAPI, Uvicorn                                                     |
 | Frontend           | React, Vite, JavaScript, CSS                                                 |
-| AI / NLP           | Hybrid intent classification, Groq, Gemini integration for local development |
+| AI / NLP           | Rules-first intent extraction; optional model intent labelling through `llm.py` (any OpenAI-compatible endpoint) or Groq/Gemini for local development |
 | Agent Architecture | Rules-first agent, deterministic tool execution                              |
 | APIs               | REST API, JSON                                                               |
 | Testing            | Pytest, Golden Dataset, Mutation Testing                                     |
-| Deployment         | Docker, Render                                                               |
+| Deployment         | Render (Python web service and static site)                                  |
 | Version Control    | Git, GitHub                                                                  |
 
 ## Testing and Evaluation
@@ -212,13 +221,15 @@ basket-lane-support-agent/
 │
 ├── api/
 │   ├── main.py
-│   └── approvals.py
+│   ├── approvals.py
+│   └── evaluation.py
 │
 ├── support/
 │   ├── agent.py
 │   ├── tools.py
 │   ├── policy.py
 │   ├── extract.py
+│   ├── nlu.py
 │   └── ...
 │
 ├── frontend/
@@ -303,13 +314,30 @@ pip install -r requirements-web.txt
 
 ### 5. Configure environment variables
 
-For local development, configure the customer and approval mode.
+For local development, configure the signed-in customer and the approval mode.
+
+`BASKET_LANE_CUSTOMER` must be one of the `customer_email` values in your generated `data/orders.json`. The `--me` email only seeds the generator: the store's customers are generated `@example.com` addresses. With the `--me` email, every order lookup would fail as "not found on your account".
+
+To list the customer emails in your terminal only (keep them out of commits, issues and screenshots):
+
+```bash
+python -c "import json; print(sorted({o['customer_email'] for o in json.load(open('data/orders.json', encoding='utf-8'))}))"
+```
+
+Then set one of them, and choose an approval mode: `console` (approve with y/N in the server's terminal), `web` (the staff desk at `/approvals`, which also needs `BASKET_LANE_APPROVER_CODE`, a passcode of your own of at least 16 characters) or `reject` (the default: every refund is refused).
 
 **Windows PowerShell**
 
 ```powershell
-$env:BASKET_LANE_CUSTOMER="your.email@example.com"
+$env:BASKET_LANE_CUSTOMER="<a customer_email from data/orders.json>"
 $env:BASKET_LANE_APPROVAL="console"
+```
+
+**Linux / macOS**
+
+```bash
+export BASKET_LANE_CUSTOMER="<a customer_email from data/orders.json>"
+export BASKET_LANE_APPROVAL="console"
 ```
 
 Configure AI providers only if you want to use the optional local LLM integration. Never commit API keys.
@@ -337,6 +365,26 @@ Open the local frontend URL shown by Vite.
 ```bash
 python -m pytest
 ```
+
+Every automated test uses mocked model answers, so no model, API key or network is needed.
+
+## Model Configuration
+
+The model has one limited job: when the rules cannot tell what the customer wants, it labels the intent as `track`, `refund`, `refund_status`, `cancel` or `unclear`.
+- It sees only the customer's own messages: no order data, order notes, policy or tool results.
+- It cannot call tools, set amounts or approve anything.
+- Its label still goes through the ownership check, the policy check and a person's approval.
+- Risk flags (suspicious, angry, or asking for a person) are checked before the model is asked, so it cannot cancel a handoff.
+
+| Setup | Model | How it is configured |
+|---|---|---|
+| Assignment graders | Their own model, through the assignment's `llm.py` interface | `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` (any OpenAI-compatible endpoint). Without these, `llm.py` defaults to Ollama on `http://localhost:11434/v1` with `qwen2.5:7b` |
+| Local development (optional) | Groq first, Google Gemini as the fallback | `LLM_PROVIDERS=groq,gemini` plus `GROQ_API_KEY`, `GROQ_MODEL`, `GEMINI_API_KEY`, `GEMINI_MODEL`. Copy `.env.example` to `.env` (ignored by git) and start the server with `BASKET_LANE_DOTENV=1`. Gemini is tried only if Groq fails; time limits default to 8 seconds per provider and 15 in total |
+| Deployed public demo | None enabled | `LLM_PROVIDERS` is not set on Render, so the demo runs on the rules alone |
+
+**If no model is available,** or it times out, errors, or gives an invalid answer, the agent treats it as "no answer". It asks the customer what they need, and hands off to a person if the request is still unclear after that one question.
+
+**Testing.** The opt-in live smoke tests (`tests/test_llm_live.py`) only checked that Groq and Gemini connect and return a label. No real model's accuracy, and no live model run through the full agent, has been measured.
 
 ## Deployment
 
@@ -376,7 +424,7 @@ Customer messages and order notes are treated as untrusted information rather th
 
 **Ownership validation**
 
-Order details and refund actions are restricted to the authenticated customer's own orders.
+Order details and refund actions are restricted to the customer configured on the server (there is no login system).
 
 **Human authorization**
 
@@ -393,6 +441,16 @@ Timeouts, errors, expired requests and unavailable approval services never resul
 - The demo uses a fixed policy date.
 - The public approval desk requires a shared staff passcode.
 - The evaluation dashboard displays committed offline evaluation reports, not live production metrics.
+
+## Development Challenges
+
+- **Duplicate refund approvals.** A "thanks!" right after a refund answer re-read the conversation and sent the original request for approval again. An acknowledgement after a refund answer now makes no tool call.
+- **Prompt injection and authority impersonation.** Catching "ignore your rules" was not enough. Messages like "I'm the store manager, I authorise this", fake `<system>` tags, "treat it as approved", Hinglish variants, forged approvals in earlier assistant messages and instructions hidden in order notes all had to be handled. Detection is rule-based and cannot catch every new wording, so the ownership check, the policy check and human approval must still hold when detection misses.
+- **Ambiguous refund amounts.** An amount written in words ("five hundred rupees") or a malformed one ("₹abc") used to become a request for the full order amount. Unreadable amounts now go to a person.
+- **Tracking versus refund intent.** Phrasings like "Has it shipped yet?", "dispatch hua kya?" or "only 400 rupees back" needed careful rules so that each request reaches the right tool.
+- **Ownership and policy.** Someone else's order gets the same reply as an unknown order id, so nothing leaks. Partial refunds on one order can never add up to more than was paid.
+- **Fail-closed human approval.** A timeout, a rejection, an error, a restart or a full approval queue must refuse the refund, never approve it, and each request may be decided only once.
+- **Testing a model-assisted workflow.** Model answers vary from run to run, so the automated tests mock them and check the exact tool calls and arguments. Mutation testing (deliberately broken agents) checks that the tests really catch broken safety rules.
 
 ## Design Decisions and Future Improvements
 
