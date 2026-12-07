@@ -4,7 +4,9 @@ An intelligent customer support agent for e-commerce that handles order tracking
 
 **AI handles customer conversations. Python enforces business rules. Humans control refund approvals.**
 
-\<p align="center">   \<a href="[https://basket-lane-web.onrender.com](https://basket-lane-web.onrender.com)">Live Demo\</a> ·   \<a href="[https://basket-lane-web.onrender.com/evaluation](https://basket-lane-web.onrender.com/evaluation)">Evaluation Dashboard\</a> ·   \<a href="[https://basket-lane-web.onrender.com/approvals](https://basket-lane-web.onrender.com/approvals)">Staff Approval Desk\</a> \</p>
+[🌐 Live Demo](https://basket-lane-web.onrender.com) |
+[📊 Evaluation Dashboard](https://basket-lane-web.onrender.com/evaluation) |
+[🔐 Staff Approval Desk](https://basket-lane-web.onrender.com/approvals)
 
 ---
 
