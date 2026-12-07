@@ -33,7 +33,7 @@ The live demo uses preconfigured synthetic customer and order data. You can star
 
 1. Submit a refund request for an eligible order.
 2. The agent validates the request against the store's refund policy.
-3. If eligible, the request is sent to the [Staff Approval Desk](https://basket-lane-web.onrender.com/approvals) and Demo Passcode is 1234567812345678.
+3. If eligible, the request is sent to the [Staff Approval Desk](https://basket-lane-web.onrender.com/approvals) and Demo Approval Desk Passcode is 1234567812345678.
 4. An authorized staff member reviews and approves or rejects the request.
 5. The customer receives the outcome.
 
