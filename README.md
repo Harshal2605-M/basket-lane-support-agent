@@ -9,7 +9,46 @@ An intelligent customer support agent for e-commerce that handles order tracking
 [🔐 Staff Approval Desk](https://basket-lane-web.onrender.com/approvals)
 
 ---
+## Demo User Guide
 
+The live demo uses preconfigured synthetic customer and order data. You can start chatting immediately without creating an account.
+
+### Getting Started
+
+1. Open the [Basket Lane Live Demo](https://basket-lane-web.onrender.com).
+2. Start a conversation with the AI support agent.
+3. Try the example requests below to explore its features.
+
+### Example Conversations
+
+| Feature | Try asking |
+|---|---|
+| Order Tracking | `Track my order BL-24549` |
+| Delivery Status | `Where is my package?` |
+| Refund Request | `I want a refund for my order BL-30257` |
+| Policy Questions | `What is your refund policy?` |
+| Human Support | `I want to speak with a human agent` |
+
+### Testing the Refund Workflow
+
+1. Submit a refund request for an eligible order.
+2. The agent validates the request against the store's refund policy.
+3. If eligible, the request is sent to the [Staff Approval Desk](https://basket-lane-web.onrender.com/approvals).
+4. An authorized staff member reviews and approves or rejects the request.
+5. The customer receives the outcome.
+
+**Important:** Refunds are never processed automatically. Explicit human approval is required. The staff approval desk is protected and requires an authorized passcode.
+
+### Demo Notes
+
+- The demo uses synthetic customer and order data, not real customer information.
+- A preconfigured demo customer is used for conversations.
+- The demo uses a fixed policy date, so policy eligibility is evaluated against the demo configuration.
+- The public demo may take a little time to respond if the hosting service is waking up.
+- The staff approval desk is intended for authorized reviewers.
+
+  ---
+  
 ## Overview
 
 Basket Lane is a hybrid AI-powered customer support system designed for an e-commerce store.
