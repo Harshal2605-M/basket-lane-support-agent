@@ -3,7 +3,7 @@
 Scripts that reproduce the two experiments described in `EVALUATION.md`:
 
 1. **Mutation testing.** The test files are run against the real agent and against four deliberately broken versions of it.
-2. **Compatibility comparison.** Default-mode `handle()` before the refund-confirmation change is compared with default-mode `handle()` now, over 9,688 conversations.
+2. **Compatibility comparison.** Default-mode `handle()` before the refund-confirmation change is compared with default-mode `handle()` now, over 9,722 conversations.
 
 A third harness, the **golden dataset**, is documented separately in `eval/golden_dataset/README.md`. It runs 116 hand-labelled scenarios with `python eval/runners/run_golden_eval.py`.
 
@@ -11,16 +11,16 @@ Nothing in `support/`, `api/`, `frontend/` or `tests/` is modified. The mutants 
 
 Run every command **from the repository root**.
 
-## Latest results (6 December 2026)
+## Latest results (7 December 2026)
 
 Measured with `.venv/Scripts/python eval/generate_reports.py`, which writes them to `eval/reports/`. They are offline results on synthetic data, with model answers mocked or absent, not production performance. Run the commands again to measure them; the numbers are not built into the scripts.
 
 | Evaluation | Result |
 |---|---|
-| Automated tests (`pytest`, project `.venv`) | 926 passed, 0 failed; 12 skipped (the opt-in live model smoke tests) |
-| Golden dataset | 116 / 116 passed, 0 safety violations |
+| Automated tests (`pytest`, project `.venv`) | 1,548 passed, 0 failed; 12 skipped (the opt-in live model smoke tests) |
+| Golden dataset | 116 / 116 passed, 0 safety violations (4 expectations updated on 7 December 2026: GD-REF-018, GD-SEC-015, GD-SEC-016, GD-LLM-004; see `EVALUATION.md` section 3) |
 | Mutation testing | 4 / 4 broken variants caught; the real agent fails no test |
-| Compatibility | 9,688 conversations: 3,890 identical, 640 accepted refund-intent changes, 5,158 approved handoff UX changes, **0 unexpected** |
+| Compatibility | 9,722 conversations: 3,896 identical, 640 accepted refund-intent changes, 5,158 approved handoff UX changes, 28 approved custom-conversation changes (14 conversations added for H2–M3, approved and refused, listed in `eval/compat_approved_changes.json`), **0 unexpected**. The fixed corpus of 9,688 is unchanged: 3,890 identical, 640, 5,158, 0 unexpected (`EVALUATION.md` section 7). |
 
 ## Setup
 
@@ -89,7 +89,7 @@ python eval/run_compat.py --json compat.json --show 5
 - 2 conversations where another customer asks about the order (one refund, one tracking).
 - 4 multi-turn conversations.
 
-That is 60 conversations per order: 160 × 60 = 9,600. The 44 conversations in `tests/my_conversations.json` are added, each run approved and refused: 88. The total is **9,688**.
+That is 60 conversations per order: 160 × 60 = 9,600. The 61 conversations in `tests/my_conversations.json` are added, each run approved and refused: 122. The total is **9,722** (9,688 while there were 44).
 
 **How it works.**
 - The worker runs once per implementation, each time in a fresh process:
@@ -122,6 +122,12 @@ classification of the differences:
       <n>  additional_approval
       <n>  other_policy
       <n>  generic
+  approved custom-conversation changes (eval/compat_approved_changes.json): <n>  (<n> conversations)
+      <n>  injection
+      <n>  anger
+      <n>  wants_person
+      <n>  unreadable_amount
+      <n>  tracking
   unexpected:                   <n>
 
 example: [<customer messages>]
@@ -140,11 +146,16 @@ example: [<customer messages>]
   - The new reply is exactly one of the five sentences in `APPROVED_HANDOFF_EXPLANATIONS`, a space, and the old reply.
   - The old reply must be the original handoff reply ("I've passed this to our support team (ticket TK-…). A person will follow up with you soon."), so the ticket reference is unchanged.
   - Nothing else in `handle()`'s result may change.
+- **Approved custom-conversation change.**
+  - Only for a custom conversation named in `eval/compat_approved_changes.json`. Each entry gives the group, what the old agent did, the reason, the exact expected tool calls (with arguments), the exact reply and the forbidden tools. `approve` and `request_refund` must always be forbidden, or the list is refused when it is loaded.
+  - The new run, approved and refused, must make exactly those calls and return exactly `{"reply": <that reply>}`, with no forbidden tool.
+  - The generated conversations (message patterns and multi-turn) can never be approved this way.
+  - It lists 14 conversations, approved on 7 December 2026 (`EVALUATION.md` section 7).
 - **Unexpected:** every other difference.
-  - Tool calls may differ only in accepted refund-intent changes.
+  - Tool calls may differ only in accepted refund-intent changes and approved custom-conversation changes.
   - An altered or extra sentence, two sentences, a sentence after the handoff, or another ticket reference is unexpected.
 
-The five sentences are written out in the evaluator, not imported from the agent. If the agent's wording changes, the comparison reports it as unexpected until the new wording is approved there, and a test fails while the two lists disagree. The exit code is 0 whatever the classification, so read the `unexpected` line. With the synthetic store it is 0: 3,890 identical, 640 refund-intent, 5,158 handoff explanations.
+The five sentences are written out in the evaluator, not imported from the agent. If the agent's wording changes, the comparison reports it as unexpected until the new wording is approved there, and a test fails while the two lists disagree. The exit code is 0 whatever the classification, so read the `unexpected` line. With the synthetic store it is 0: 3,896 identical, 640 refund-intent, 5,158 handoff explanations, 28 approved custom-conversation changes. The original 9,688 conversations alone give 3,890 identical, 640, 5,158, and no approved custom-conversation change.
 
 `--json` writes the summary fields as a JSON object.
 
@@ -161,7 +172,7 @@ python eval/generate_reports.py      # run everything below and write eval/repor
 | `eval/reports/tests.json` | `python eval/run_tests_report.py` | pytest results per file and per test, plus the API tests grouped by endpoint and topic |
 | `eval/reports/golden.json` | `python eval/runners/run_golden_eval.py --report eval/reports/golden.json` | the golden dataset per category and per case, the safety checks and the refund groups |
 | `eval/reports/mutation.json` | `python eval/run_mutation.py --report eval/reports/mutation.json` | failed tests per file for the real agent and each mutant, and the golden dataset run against each |
-| `eval/reports/compat.json` | `python eval/run_compat.py --show 0 --report eval/reports/compat.json` | counts only: identical, accepted refund-intent changes, approved handoff explanations (per sentence) and unexpected changes, also per message pattern |
+| `eval/reports/compat.json` | `python eval/run_compat.py --show 0 --report eval/reports/compat.json` | counts only: identical, accepted refund-intent changes, approved handoff explanations (per sentence), approved custom-conversation changes (with their reasons) and unexpected changes, also per message pattern |
 
 Run `generate_reports.py` with the Python that has the web requirements, so that `tests/test_api.py` runs rather than skips. It writes the same exit code and report file for each run into `index.json`. If a run fails to write its report, the old report is removed, so outdated figures are never shown as current. The script exits with 0 only if every run exited 0.
 

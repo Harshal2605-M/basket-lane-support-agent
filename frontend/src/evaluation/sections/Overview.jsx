@@ -4,6 +4,7 @@ import {
   REGENERATE_ALL, REPORT_COMMANDS, REPORT_LABELS, SECTIONS, formatAge, formatDateTime, formatNumber, formatPercent,
   percent,
 } from '../data.js'
+import { compatReconciliation } from '../compat.js'
 
 const ok = (entry) => entry?.status === 'ok'
 
@@ -12,6 +13,7 @@ export default function Overview({ reports, index, navigate }) {
   const golden = ok(reports.golden) ? reports.golden.data.summary : null
   const compat = ok(reports.compat) ? reports.compat.data.summary : null
   const mutation = ok(reports.mutation) ? reports.mutation.data.summary : null
+  const compatSplit = compat ? compatReconciliation(compat) : null
   const stamps = Object.values(reports).filter(ok).map((e) => e.data.generated_at).sort()
   const latest = index?.generated_at || stamps[stamps.length - 1]
 
@@ -48,7 +50,7 @@ export default function Overview({ reports, index, navigate }) {
           value={compat ? formatNumber(compat.unexpected_changes) : '—'}
           tone={!compat ? 'muted' : compat.unexpected_changes ? 'fail' : 'pass'}
           detail={compat
-            ? `Accepted: ${formatNumber(compat.refund_intent_changes)} refund-intent, ${formatNumber(compat.approved_handoff_changes)} handoff explanations`
+            ? `Of ${formatNumber(compatSplit.changed)} changed: ${formatNumber(compatSplit.explained)} previously explained (${formatNumber(compat.refund_intent_changes)} refund-intent, ${formatNumber(compat.approved_handoff_changes)} handoff explanations), ${formatNumber(compatSplit.approved)} explicitly approved custom changes`
             : 'Report missing'} />
         <MetricCard label="Latest evaluation run" icon={Clock} value={latest ? formatDateTime(latest) : '—'}
           tone={latest ? 'neutral' : 'muted'}

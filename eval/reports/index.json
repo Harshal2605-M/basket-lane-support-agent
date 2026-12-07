@@ -1,8 +1,8 @@
 {
  "report_version": "1.0",
  "kind": "index",
- "generated_at": "2026-12-06T19:08:08+00:00",
- "source_fingerprint": "b24c89a55b08b26e8a004b113d2d55134ecc36f335e44b88ef64866188463b12",
+ "generated_at": "2026-12-07T07:07:36+00:00",
+ "source_fingerprint": "25e341314361aee2c7ca7faefca6a2f3255294d3cbe496c0d31fd135f89e5f56",
  "python": "3.12.0",
  "runs": [
   {
@@ -11,7 +11,7 @@
    "command": "python eval/run_tests_report.py --report eval/reports/tests.json",
    "exit_code": 0,
    "written": true,
-   "seconds": 10.5
+   "seconds": 15.0
   },
   {
    "kind": "golden",
@@ -19,7 +19,7 @@
    "command": "python eval/runners/run_golden_eval.py --report eval/reports/golden.json",
    "exit_code": 0,
    "written": true,
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "kind": "mutation",
@@ -27,7 +27,7 @@
    "command": "python eval/run_mutation.py --report eval/reports/mutation.json",
    "exit_code": 0,
    "written": true,
-   "seconds": 76.2
+   "seconds": 90.4
   },
   {
    "kind": "compat",
@@ -35,7 +35,7 @@
    "command": "python eval/run_compat.py --show 0 --report eval/reports/compat.json",
    "exit_code": 0,
    "written": true,
-   "seconds": 5.5
+   "seconds": 7.5
   }
  ]
 }

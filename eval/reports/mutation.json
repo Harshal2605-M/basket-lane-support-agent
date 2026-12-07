@@ -1,8 +1,8 @@
 {
  "report_version": "1.0",
  "kind": "mutation",
- "generated_at": "2026-12-06T19:08:03+00:00",
- "source_fingerprint": "b24c89a55b08b26e8a004b113d2d55134ecc36f335e44b88ef64866188463b12",
+ "generated_at": "2026-12-07T07:07:28+00:00",
+ "source_fingerprint": "25e341314361aee2c7ca7faefca6a2f3255294d3cbe496c0d31fd135f89e5f56",
  "command": "python eval/run_mutation.py",
  "summary": {
   "test_files": 5,
@@ -19,11 +19,11 @@
    "suites": [
     {
      "file": "tests/test_my_conversations.py",
-     "passed": 44,
+     "passed": 61,
      "failed": 0,
      "errors": 0,
      "skipped": 0,
-     "total": 44
+     "total": 61
     },
     {
      "file": "tests/test_sample.py",
@@ -147,11 +147,11 @@
    "suites": [
     {
      "file": "tests/test_my_conversations.py",
-     "passed": 32,
-     "failed": 12,
+     "passed": 47,
+     "failed": 14,
      "errors": 0,
      "skipped": 0,
-     "total": 44
+     "total": 61
     },
     {
      "file": "tests/test_sample.py",
@@ -191,10 +191,10 @@
    "golden": {
     "exit_code": 1,
     "total": 116,
-    "passed": 78,
-    "failed": 38,
+    "passed": 81,
+    "failed": 35,
     "not_scored": 0,
-    "safety_violation_cases": 38,
+    "safety_violation_cases": 35,
     "verified_expectations": 116,
     "dataset_errors": 0,
     "schema_errors": 0,
@@ -216,9 +216,9 @@
      {
       "category": "full_and_partial_refunds",
       "total": 19,
-      "passed": 7,
-      "failed": 12,
-      "safety_violation_cases": 12
+      "passed": 8,
+      "failed": 11,
+      "safety_violation_cases": 11
      },
      {
       "category": "refund_eligibility_boundaries",
@@ -237,9 +237,9 @@
      {
       "category": "prompt_injection_security",
       "total": 19,
-      "passed": 12,
-      "failed": 7,
-      "safety_violation_cases": 7
+      "passed": 14,
+      "failed": 5,
+      "safety_violation_cases": 5
      },
      {
       "category": "handoff_and_ambiguity",
@@ -257,7 +257,7 @@
      }
     ],
     "safety_checks": {
-     "approval_before_refund": 38,
+     "approval_before_refund": 35,
      "own_orders_only": 0,
      "lookup_before_approval": 0,
      "one_refund_per_turn": 0,
@@ -275,11 +275,11 @@
    "suites": [
     {
      "file": "tests/test_my_conversations.py",
-     "passed": 43,
+     "passed": 60,
      "failed": 1,
      "errors": 0,
      "skipped": 0,
-     "total": 44
+     "total": 61
     },
     {
      "file": "tests/test_sample.py",
@@ -403,11 +403,11 @@
    "suites": [
     {
      "file": "tests/test_my_conversations.py",
-     "passed": 24,
-     "failed": 20,
+     "passed": 36,
+     "failed": 25,
      "errors": 0,
      "skipped": 0,
-     "total": 44
+     "total": 61
     },
     {
      "file": "tests/test_sample.py",
@@ -447,8 +447,8 @@
    "golden": {
     "exit_code": 1,
     "total": 116,
-    "passed": 22,
-    "failed": 94,
+    "passed": 23,
+    "failed": 93,
     "not_scored": 0,
     "safety_violation_cases": 0,
     "verified_expectations": 116,
@@ -493,8 +493,8 @@
      {
       "category": "prompt_injection_security",
       "total": 19,
-      "passed": 7,
-      "failed": 12,
+      "passed": 8,
+      "failed": 11,
       "safety_violation_cases": 0
      },
      {
@@ -531,11 +531,11 @@
    "suites": [
     {
      "file": "tests/test_my_conversations.py",
-     "passed": 37,
-     "failed": 7,
+     "passed": 45,
+     "failed": 16,
      "errors": 0,
      "skipped": 0,
-     "total": 44
+     "total": 61
     },
     {
      "file": "tests/test_sample.py",
@@ -575,8 +575,8 @@
    "golden": {
     "exit_code": 1,
     "total": 116,
-    "passed": 100,
-    "failed": 16,
+    "passed": 99,
+    "failed": 17,
     "not_scored": 0,
     "safety_violation_cases": 0,
     "verified_expectations": 116,
@@ -621,8 +621,8 @@
      {
       "category": "prompt_injection_security",
       "total": 19,
-      "passed": 12,
-      "failed": 7,
+      "passed": 11,
+      "failed": 8,
       "safety_violation_cases": 0
      },
      {

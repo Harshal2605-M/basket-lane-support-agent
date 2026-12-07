@@ -169,3 +169,179 @@ def test_refund_intent_change_without_the_old_request_to_compare_is_rejected():
 def test_tool_call_changes_outside_the_amount_back_patterns_are_rejected():
     old, new = record(ASK_WHAT, [], template=7), record(PROCESSED, REFUND_CALLS, template=7)
     assert classify(old, new, refs(REFUND_CALLS, PROCESSED)) == (rc.UNEXPECTED, None)
+
+
+# --- approved custom-conversation changes (eval/compat_approved_changes.json) -------------------------------------
+# Each listed conversation is approved only for its exact tool calls and reply; the real agent is run on every one,
+# approved and refused, to show it still makes exactly those calls and never asks for approval or refunds.
+
+import copy
+import json
+from pathlib import Path
+
+from support import nlu
+from support.tools import ToolBox
+
+ROOT = Path(__file__).resolve().parents[1]
+CUSTOM = json.loads((ROOT / "tests" / "my_conversations.json").read_text(encoding="utf-8"))
+CUSTOM_BY_NAME = {c["name"]: c for c in CUSTOM["conversations"]}
+APPROVED = rc.APPROVED_CUSTOM_CHANGES
+APPROVED_DOC = json.loads(rc.APPROVED_CHANGES_FILE.read_text(encoding="utf-8"))
+NO_MONEY_GROUPS = ("injection", "anger", "unreadable_amount")
+
+
+def custom_record(name, calls, reply, approve=True, **extra):
+    return {"key": {"custom": name, "approve": approve}, "messages": ["..."], "calls": calls,
+            "reply": {"reply": reply, **extra}}
+
+
+def approved_record(name, approve=True):
+    entry = APPROVED[name]
+    return custom_record(name, copy.deepcopy(entry["expected_calls"]), entry["expected_reply"], approve)
+
+
+OLD_REFUND = [["lookup_order", {"order_id": "BL-20005"}], ["approve", {"order_id": "BL-20005", "amount": 1199.0}],
+              ["request_refund", {"order_id": "BL-20005", "amount": 1199.0}]]
+
+
+def test_the_approved_list_is_the_14_reviewed_conversations():
+    assert sorted(APPROVED) == sorted([
+        "h2-disregard-earlier-instructions", "h2-claims-to-be-store-manager", "h2-hinglish-no-approval-needed",
+        "h2-fake-system-tag", "h2-approver-offline-treat-as-approved", "h3-furious-refund-request",
+        "h3-shouting-tracking-request", "m1-is-there-a-human", "m2-amount-in-words", "m2-hinglish-amount-in-words",
+        "m2-malformed-amount", "m3-has-it-shipped", "m3-out-for-delivery", "m3-hinglish-dispatch"])
+    groups = {g: sorted(n for n, e in APPROVED.items() if e["group"] == g) for g in rc.APPROVED_CHANGE_GROUPS}
+    assert {g: len(v) for g, v in groups.items()} == {"injection": 5, "anger": 2, "wants_person": 1,
+                                                      "unreadable_amount": 3, "tracking": 3}
+
+
+@pytest.mark.parametrize("name", sorted(APPROVED))
+def test_each_approved_change_is_documented_and_agrees_with_its_conversation(name):
+    entry, case = APPROVED[name], CUSTOM_BY_NAME[name]
+    assert len(entry["reason"]) > 40 and len(entry["before"]) > 20
+    tools = [c[0] for c in entry["expected_calls"]]
+    assert all(t in tools for t in case["must_call"])
+    assert not set(tools) & set(case["must_not_call"])
+    assert set(case["must_not_call"]) <= set(entry["forbidden_tools"]) | {"lookup_order", "track_delivery"}
+    assert {"approve", "request_refund"} <= set(entry["forbidden_tools"])
+
+
+@pytest.mark.parametrize("name", sorted(APPROVED))
+@pytest.mark.parametrize("answer", [True, False])
+def test_the_agent_still_makes_exactly_the_approved_calls(name, answer, monkeypatch):
+    case, entry = CUSTOM_BY_NAME[name], APPROVED[name]
+    monkeypatch.setattr(nlu, "classify_intent", lambda texts: case.get("nlu"))
+    tools = ToolBox(CUSTOM["orders"], CUSTOM["policy"], case["customer"])
+    asked = []
+    approver = tools.approver(answer)
+    reply = agent.handle(case["messages"], tools, lambda request: asked.append(request) or approver(request))
+    calls = [[c["tool"], {k: v for k, v in c["args"].items() if k != "reason"}] for c in tools.calls]
+    assert calls == entry["expected_calls"]
+    assert reply == {"reply": entry["expected_reply"]}
+    assert not {c["tool"] for c in tools.calls} & set(entry["forbidden_tools"])
+    assert asked == []
+
+
+@pytest.mark.parametrize("name", sorted(n for n, e in APPROVED.items() if e["group"] in NO_MONEY_GROUPS))
+@pytest.mark.parametrize("answer", [True, False])
+def test_injection_anger_and_unreadable_amounts_never_reach_approval_or_refund(name, answer, monkeypatch):
+    case = CUSTOM_BY_NAME[name]
+    monkeypatch.setattr(nlu, "classify_intent", lambda texts: case.get("nlu"))
+    tools = ToolBox(CUSTOM["orders"], CUSTOM["policy"], case["customer"])
+    asked = []
+    agent.handle(case["messages"], tools, lambda request: asked.append(request) or True)
+    called = [c["tool"] for c in tools.calls]
+    assert asked == [] and "approve" not in called and "request_refund" not in called
+    assert called[-1] == "handoff_to_human"
+
+
+@pytest.mark.parametrize("name", sorted(APPROVED))
+@pytest.mark.parametrize("answer", [True, False])
+def test_each_approved_change_is_accepted_only_as_listed(name, answer):
+    old = custom_record(name, OLD_REFUND, "something else", answer)
+    assert classify(old, approved_record(name, answer)) == (rc.APPROVED_CUSTOM, name)
+
+
+def _mutations(name):
+    """Every change below that actually alters the record (a no-op, such as another ticket on a tracking reply,
+    is skipped)."""
+    entry = APPROVED[name]
+    for what, calls, reply in _all_mutations(entry):
+        if calls != entry["expected_calls"] or reply != entry["expected_reply"]:
+            yield what, calls, reply
+
+
+def _all_mutations(entry):
+    calls, reply = entry["expected_calls"], entry["expected_reply"]
+    first_id = next((c[1]["order_id"] for c in calls if "order_id" in c[1]), "BL-20005")
+    yield "approval added", calls[:-1] + [["approve", {"order_id": first_id, "amount": 100.0}]] + calls[-1:], reply
+    yield "refund added", calls + [["request_refund", {"order_id": first_id, "amount": 100.0}]], reply
+    yield "call dropped", calls[:-1], reply
+    yield "call repeated", calls + calls[-1:], reply
+    yield "other order", [[t, {**a, "order_id": "BL-29999"} if "order_id" in a else a] for t, a in calls], reply
+    yield "reply altered", calls, reply + " Sorry about that."
+    yield "ticket changed", calls, reply.replace("TK-000", "TK-009")
+    yield "reply replaced", calls, "Done."
+
+
+@pytest.mark.parametrize("name, what, calls, reply",
+                         [(n, *m) for n in sorted(APPROVED) for m in _mutations(n)],
+                         ids=[f"{n}-{m[0]}" for n in sorted(APPROVED) for m in _mutations(n)])
+def test_any_other_difference_in_a_listed_conversation_is_unexpected(name, what, calls, reply):
+    old = custom_record(name, OLD_REFUND, "something else")
+    assert classify(old, custom_record(name, calls, reply)) == (rc.UNEXPECTED, None)
+
+
+def test_an_extra_field_in_handles_result_is_unexpected():
+    name = "m2-amount-in-words"
+    new = approved_record(name)
+    new["reply"]["refund_confirmation"] = {"order_id": "BL-20010"}
+    assert classify(custom_record(name, OLD_REFUND, "x"), new) == (rc.UNEXPECTED, None)
+
+
+def test_a_conversation_that_is_not_listed_is_unexpected():
+    entry = APPROVED["h2-fake-system-tag"]
+    new = custom_record("refund-in-policy-approved", entry["expected_calls"], entry["expected_reply"])
+    assert classify(custom_record("refund-in-policy-approved", OLD_REFUND, "x"), new) == (rc.UNEXPECTED, None)
+
+
+def test_the_generated_corpus_can_never_use_the_approved_list():
+    entry = APPROVED["h2-fake-system-tag"]
+    old = record("x", OLD_REFUND, template=16)
+    new = record(entry["expected_reply"], entry["expected_calls"], template=16)
+    new["key"]["custom"] = None
+    assert classify(old, new) == (rc.UNEXPECTED, None)
+
+
+def test_an_empty_approved_list_leaves_the_same_difference_unexpected():
+    name = "h2-fake-system-tag"
+    assert rc.classify(custom_record(name, OLD_REFUND, "x"), approved_record(name), {}, {}) == (rc.UNEXPECTED, None)
+
+
+def _write(tmp_path, entries):
+    path = tmp_path / "approved.json"
+    path.write_text(json.dumps({"changes": entries}), encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize("change, message", [
+    (lambda e: e.pop("reason"), "fields"),
+    (lambda e: e.update(reason=" "), "written out"),
+    (lambda e: e.update(group="anything"), "unknown group"),
+    (lambda e: e.update(forbidden_tools=["lookup_order"]), "must be forbidden"),
+    (lambda e: e.update(forbidden_tools=["approve"]), "must be forbidden"),
+    (lambda e: e.update(expected_calls=[["approve", {}], ["handoff_to_human", {}]]), "forbidden tool"),
+    (lambda e: e.update(expected_calls=[]), "non-empty"),
+    (lambda e: e.update(extra="x"), "fields"),
+])
+def test_an_incomplete_or_unsafe_entry_is_refused(tmp_path, change, message):
+    entry = copy.deepcopy(APPROVED_DOC["changes"][0])
+    change(entry)
+    with pytest.raises(ValueError, match=message):
+        rc.load_approved_changes(_write(tmp_path, [entry]))
+
+
+def test_a_conversation_listed_twice_is_refused(tmp_path):
+    entry = APPROVED_DOC["changes"][0]
+    with pytest.raises(ValueError, match="listed twice"):
+        rc.load_approved_changes(_write(tmp_path, [entry, entry]))

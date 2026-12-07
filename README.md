@@ -181,10 +181,10 @@ The project includes automated testing and evaluation to verify correctness, saf
 
 | Evaluation                           |                            Result |
 | ------------------------------------ | --------------------------------: |
-| Complete automated test suite        |              926 passed, 0 failed |
+| Complete automated test suite        | 1,548 passed, 0 failed, 12 skipped (opt-in live model tests) |
 | Golden Dataset                       |                         116 / 116 |
 | Mutation Testing                     |                    4 / 4 detected |
-| Compatibility Testing                | 9,688 conversations, 0 unexpected |
+| Compatibility Testing                | 9,722 conversations, 28 explicitly approved changes, 0 unexpected |
 | Deliberately planted approval faults |                        6 detected |
 | Frontend production build            |                        Successful |
 

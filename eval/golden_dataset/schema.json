@@ -161,6 +161,8 @@
       "order_ids_named": {"type": "array", "items": {"$ref": "#/$defs/order_id"}},
       "requested_amount": {"type": ["number", "null"]},
       "amount_clear": {"type": "boolean"},
+      "acknowledgement": {"type": "boolean",
+                          "description": "Default mode: the latest message only acknowledges our answer to a refund request (\"thanks!\", \"ok\"), so nothing is looked up, approved or refunded again"},
       "web": {
        "type": "object", "required": ["turn"],
        "properties": {

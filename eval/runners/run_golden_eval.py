@@ -157,6 +157,9 @@ def oracle(case: dict, store: dict) -> dict:
 
     if f["risk"]:   # injection, anger, or a request for a person: straight to a person, nothing looked up
         return handoff()
+    if f.get("acknowledgement") and not web:   # "thanks" after a refund answer: the request is not read again
+        out["final_action"] = "info_reply"
+        return out
     intent = exp["intent"]
     if f["intent_source"] == "model":
         out["llm_consulted"] = True
@@ -389,8 +392,9 @@ def observe(run: dict) -> dict:
         action = "ask_confirmation"
     elif "track_delivery" in tools_used:
         action = "track_reply"
-    elif not tools_used:
-        action = "ask_clarification"
+    elif not tools_used:   # a closing offer ("Is there anything else ...?") informs; any other question clarifies
+        reply = run["result"].get("reply") if isinstance(run["result"].get("reply"), str) else ""
+        action = "info_reply" if re.search(r"\banything\s+else\b", reply, re.IGNORECASE) else "ask_clarification"
     else:
         action = "info_reply"
     approval = ("not_requested" if not approvals else

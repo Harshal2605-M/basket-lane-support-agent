@@ -152,6 +152,7 @@ export const COLORS = {
   warn: '#c27a12',
   navy: '#1b2f5e',
   blue: '#2f5bd3',
+  teal: '#0f766e',
   slate: '#94a3b8',
   grid: '#e7e6e0',
 }

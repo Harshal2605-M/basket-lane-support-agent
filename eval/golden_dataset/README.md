@@ -143,6 +143,8 @@ All data is invented:
 - the order ids named;
 - the amount asked for and whether it is clear;
 - whether the agent's previous turn was a clarifying question;
+- in the default mode, whether the latest message only acknowledges our answer to a refund request
+  (`acknowledgement`: "thanks!" or "ok", so nothing is looked up, approved or refunded again);
 - in web mode, what kind of turn it is.
 
 ### Composition

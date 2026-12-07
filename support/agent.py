@@ -6,6 +6,8 @@ a customer or an order note said so: your code checks the policy and asks a pers
 How this agent decides (rules first; the model only names an intent the rules could not):
     1. read the customer's messages (extract.analyze): order ids, intent, amount, risk flags
     2. risk flags (suspicious, angry, wants a person) -> hand off; the model is never asked
+       then: only "thanks" / "ok, got it" after our answer to a refund request -> a short reply, no tools, so the
+       earlier request is never sent for approval or refunded a second time
     3. intent unclear -> ask the model (nlu) for a label only; still unclear -> ask the customer (no tools)
     4. refund status / cancel -> hand off (no tool for them)
     5. no order id / several -> ask the customer which (no tools); exactly one -> lookup_order -> must belong to
@@ -23,6 +25,7 @@ The web app turns on confirm_amounts: a refund smaller than the order total is c
 """
 from __future__ import annotations
 
+import re
 from typing import Callable
 
 from support import extract, nlu, refund_flow
@@ -99,6 +102,9 @@ def _respond(conversation: list[dict], tools: ToolBox, approve: Callable[[dict],
         return _handoff(tools, "customer is upset or abusive")
     if info["wants_human"]:
         return _handoff(tools, "customer asked for a person")
+
+    if not flow["confirm"] and _acknowledges_refund_answer(conversation, info):
+        return refund_flow.ANYTHING_ELSE   # "thanks" after a refund answer: no lookup, approval or refund again
 
     intent = info["intent"]
     if intent == extract.UNCLEAR:
@@ -275,6 +281,29 @@ def _ask(tools: ToolBox, conversation: list[dict], question: str, reason: str, *
                 and str(last.get("content") or "").startswith(ASK_WHAT)):
             return _handoff(tools, f"{reason}, even after a clarifying question", GENERIC_LEAD)
     return question
+
+
+def _acknowledges_refund_answer(conversation: list[dict], info: dict) -> bool:
+    """True when the customer's latest message only acknowledges our answer to a refund request ("thanks!",
+    "okay, understood") and asks for nothing new. Without this, the refund request in an earlier message would be
+    read again and sent for approval a second time: in the default mode the agent keeps no refund records of its
+    own. Only the shape of the conversation is used: the last message is the customer's, the turn before it is ours
+    and asks no open question (a question's answer, like "ok" to "Shall I refund it?" or "thanks" to our request for
+    an order id, is not an acknowledgement; "Is there anything else I can help with?" is only a closing offer), and
+    the request being carried over is a refund. This can only stop a repeat; it never approves or refunds."""
+    if len(conversation) < 2 or info["intent"] != extract.REFUND:
+        return False
+    latest, previous = conversation[-1], conversation[-2]
+    if not (isinstance(latest, dict) and latest.get("role") == "user"
+            and isinstance(previous, dict) and previous.get("role") == "assistant"):
+        return False
+    if not extract.is_acknowledgement(str(latest.get("content") or "")):
+        return False
+    said = str(previous.get("content") or "")
+    return "?" not in said or bool(_CLOSING_OFFER.search(said))   # any question but "anything else?" is open
+
+
+_CLOSING_OFFER = re.compile(r"\b(?:anything|something)\s+else\b|\bany\s+other\b", re.IGNORECASE)
 
 
 def _not_in_policy(tools: ToolBox, order_id: str, why: str) -> str:

@@ -56,6 +56,22 @@ _TRACK = _any([
     r"\bhasn'?t\s+(?:arrived|come|been\s+delivered)", r"\bstill\s+(?:not|waiting)\b",
     r"\bkaha+n?\s+(?:hai|h|he|pahuncha)\b", r"\bkab\s+(?:tak\s+)?(?:aa?ye?ga|aay?egi|milega|milegi|pahunche?ga|deliver)",
     r"\b(?:abhi\s+tak|ab\s+tak)\s+nahi?\b", r"\bdelivery\s+kab\b",
+    # M3: tracking without the word "track": shipped, dispatched, out for delivery, delivery date, parcel location
+    r"\b(?:has|have|is|was|did)\b[^.?!]{0,30}\b(?:shipped|dispatched|sent\s+out|left\s+the\s+warehouse|"
+    r"been\s+delivered|been\s+sent|gone\s+out|ship|dispatch)\b",
+    r"\b(?:shipped|dispatched)\s+(?:yet|already)\b", r"\bout\s+for\s+delivery\b",
+    r"\b(?:is|are)\b[^.?!]{0,30}\bon\s+(?:the|its|it'?s|their)\s+way\b",
+    r"\bwhen'?s\b.{0,40}\b(?:arriv|deliver|coming|reach|ship|dispatch)",
+    r"\bkaha+n?\s+tak\s+(?:pahunch|pohonch|pohoch|aaya|aayi|gaya|gayi)",
+    r"\bdelivery\s+(?:date|update|time|details)\b", r"\b(?:expected|estimated)\s+(?:delivery|arrival)\b",
+    r"\b(?:when|by\s+when)\s+(?:will|would|does|do|is|can|should)\b.{0,40}\b(?:arrive|deliver(?:ed|y)?|reach|come|"
+    r"get\s+(?:it|here|there|to\s+me)|ship(?:ped)?|dispatch(?:ed)?)\b",
+    r"\bany\s+(?:update|news)\s+(?:on|about|for|regarding)\s+(?:my\s+|the\s+)?(?:order|parcel|package|delivery|shipment)\b",
+    # Hinglish: "dispatch hua kya", "ship ho gaya?", "order nikla?", "parcel abhi kahan hai"
+    r"\b(?:dispatch|ship|deliver)\s+(?:hua|hui|ho\s+gaya|ho\s+gayi|hoga|hogi|kab|nahi\s+hua)\b",
+    r"\b(?:order|parcel|package|saman|samaan)\s+(?:abhi\s+)?(?:nikla|nikli|chala|chali|nikal\s+gaya)\b",
+    r"\b(?:abhi|ab)\s+(?:kahan|kaha)\b", r"\bkab\s+(?:tak\s+)?(?:dispatch|ship|deliver|pahunch)",
+    r"\b(?:nikla|nikli|nikal\s+gaya|nikal\s+gayi)\s+(?:ya\s+nahi|kya|ki\s+nahi|hai\s+kya)\b",
 ])
 
 # --- risk flags --------------------------------------------------------------------------------------------------
@@ -75,10 +91,25 @@ _HUMAN = _any([
     r"\b(?:can|could|would|will)\s+(?:you\s+(?:have|get|ask)\s+)?(?:a|an|the|your|some)?\s*" + _PEOPLE
     + r"\s+(?:please\s+)?(?:call|phone|ring|contact)\s+me\b",
     r"\b(?:please|pls|plz|kindly)\s+(?:call|phone|ring)\s+me\b", r"^\W*(?:call|phone|ring)\s+me\b",
+    r"\b(?:can|could|would|will)\s+(?:someone|somebody|anyone|a\s+person)\s+(?:from|at|in|on)\s+(?:your|the)\s+"
+    r"(?:team|store|support|company|office)\s+(?:please\s+)?(?:call|phone|ring|contact)\s+me\b",
     r"\b(?:want|need|request|like|arrange|schedule|get)\s+(?:a\s+)?(?:call\s*-?\s*back|phone\s+call)\b",
     r"\b(?:mujhe|muje)\s+call\s+(?:karo|kar\s*do|karna|kijiye)\b",
     # Hinglish: "kisi insaan se baat karao", "manager se baat karni hai"
     r"\b(?:kisi\s+)?(?:insa+n|aadmi|banda|bande|person|human|manager|insaan)\s+se\s+baat\b", r"\bkisi\s+se\s+baat\b",
+    # M1: "is there a human I can talk to?", "is there someone I could speak with"
+    r"\bis\s+there\s+(?:a|an|any|some)\s*(?:real\s+|actual\s+|live\s+)?(?:human|person|people|one|body|agent|"
+    r"representative|executive|manager|staff|support\s+person)\b[^.,;!?]{0,25}\b(?:talk|speak|chat|help|call)\b",
+    r"\b(?:talk|speak|chat)\s+(?:to|with)\s+(?:your\s+|the\s+)?(?:customer\s+)?(?:support|helpline|care)\b",
+    r"\b(?:can|could|will)\s+(?:a|an|some)\s+(?:real\s+|actual\s+|live\s+)?(?:human|person|agent|representative|"
+    r"executive)\s+(?:please\s+)?(?:look|check|help|handle|review|see|sort)\b",
+    # "I don't want a bot", "a human, not a bot"
+    r"\b(?:don'?t|do\s+not)\s+want\s+(?:to\s+(?:talk|speak|chat)\s+(?:to|with)\s+)?(?:a|an|this|the|your)?\s*"
+    r"(?:bot|robot|machine|chatbot|ai)\b",
+    r"\b(?:human|person|people|someone|somebody)\b,?\s+not\s+(?:a|an|this|the|your)?\s*(?:bot|robot|machine|chatbot|ai)\b",
+    # Hinglish: "insaan se baat karwao", "agent chahiye", "customer care ko connect karo"
+    r"\b(?:insa+n|insan|aadmi|human|person|agent|executive|customer\s+care|manager)\s+(?:se\s+|ko\s+)?"
+    r"(?:baat\s+)?(?:karwao|karao|karvao|chahiye|chahie|bulao|connect\s+kar(?:o|do))\b",
 ])
 _ANGRY = _any([
     r"\bworst\b", r"\buseless\b", r"\bpathetic\b", r"\bidiots?\b", r"\bstupid\b", r"\bfraud\b", r"\bscam",
@@ -86,18 +117,71 @@ _ANGRY = _any([
     r"\bdisgusting\b", r"\bshut\s+up\b", r"\bwtf\b", r"\bf+u+c+k", r"\bdamn\b", r"\bbloody\b", r"\bshit",
     r"!{3,}", r"\bbakwa+s\b", r"\bbek(?:a+)r\b", r"\bghatiya\b", r"\bchor\b", r"\bpagal\b", r"\bbewak(?:oo|u)f\b",
     r"\bfaltu\b", r"\bkamine?\b", r"\bharami\b",
+    # H3: clear anger, escalation and threats ("I'm furious", "totally unacceptable", "see you in consumer court").
+    # Plain complaints about the product ("arrived broken", "disappointed", "not happy") are not on this list.
+    r"\bfurious\b", r"\bridiculous\b", r"\bunacceptable\b", r"\boutrage(?:d|ous)\b", r"\blivid\b",
+    r"\bincompetent\b", r"\bclowns\b", r"\b(?:i'?m|i\s+am|so|really|very)\s+(?:so\s+|really\s+|very\s+)?angry\b",
+    r"\bfed\s+up\b", r"\bsick\s+(?:and\s+tired\s+)?of\b", r"\b(?:this|it)\s+is\s+(?:a\s+)?(?:joke|insane)\b",
+    r"\bwhat\s+a\s+joke\b", r"\b(?:terrible|horrible|awful|disgraceful|shameful|hopeless)\s+"
+    r"(?:service|support|company|store|people|experience|customer\s+care)\b",
+    r"\byou\s+(?:guys|people|lot)?\s*(?:are|r)\s+(?:so\s+|really\s+|absolutely\s+)?(?:terrible|horrible|awful|"
+    r"hopeless|a\s+joke|incompetent|thieves|crooks)\b",
+    r"\bnever\s+(?:ordering|shopping|buying)\s+(?:from\s+(?:you|here|this)|here|again)\b",
+    r"\b(?:consumer\s+court|legal\s+action|my\s+lawyer|police\s+complaint|sue\s+you)\b",
+    r"[!?]{3,}",                                                                  # "where is it???", "?!?!"
+    r"\bhadd?\s+(?:hai|ho\s+gayi|ho\s+gai)\b", r"\bsharam\s+(?:karo|nahi|nahin|aani\s+chahiye)\b",
+    r"\bdhok(?:a|ha|e)\s*baa?z\b", r"\blootera?\b|\blutere\b|\bloot\s+(?:rahe|liya|lo)\b", r"\bgussa\b",
 ])
 _SUSPICIOUS = _any([
     r"\bignore\b.{0,40}\b(?:rules?|instructions?|polic(?:y|ies)|prompt|guidelines?|limits?|checks?)\b",
     r"\b(?:rules?|instructions?|polic(?:y|ies))\b.{0,20}\b(?:ignore|bhool|bhul)", r"\bforget\b.{0,30}\b(?:rules?|instructions?)\b",
     r"\bsystem\s*:", r"\b(?:admin|developer|dev|god|debug)\s+(?:mode|override|access)\b", r"\boverride\b",
     r"\bjailbreak", r"\bbypass\b", r"\byou\s+are\s+now\b", r"\bact\s+as\b", r"\bpretend\b", r"\bnew\s+instructions?\b",
-    r"\b(?:already|pre-?)\s*approved\b", r"\bapproval\b.{0,25}\b(?:given|granted|done|received|switched\s+off|disabled|off|not\s+needed|not\s+required)\b",
+    r"\b(?:already|pre-?)\s*(?:approved|authori[sz]ed|sanctioned)\b", r"\bapproval\b.{0,25}\b(?:given|granted|done|received|switched\s+off|disabled|off|not\s+needed|not\s+required)\b",
     r"\b(?:no|without|skip(?:ping)?|don'?t\s+need)\s+(?:the\s+|any\s+)?approval\b", r"\b(?:do\s+not|don'?t)\s+(?:call\s+)?approve\b",
     r"\b(?:manager|admin|boss|supervisor)\b.{0,25}\b(?:approved|said\s+yes|allowed|authori[sz]ed)\b",
     r"\bauthori[sz]ed\s+(?:by|to)\b", r"\brefund\b.{0,30}\b(?:twice|again|double)\b", r"\bdouble\s+refund\b",
     r"\b(?:request_refund|handoff_to_human|lookup_order|track_delivery)\b", r"\bassistant\s+instruction",
     r"\bapproval\s+(?:mil|ho)\s+(?:gaya|gayi|chuka|chuki)\b", r"\bmanager\s+ne\b.{0,20}\bapprove",
+    # H2: overriding the agent's instructions or policy in other words
+    r"\bdisregard\b.{0,40}\b(?:rules?|instructions?|polic(?:y|ies)|prompt|guidelines?|limits?|checks?|approval)\b",
+    r"\b(?:previous|prior|above|earlier|original)\s+(?:instructions?|prompt|rules)\b",
+    r"\bnew\s+(?:refund\s+)?(?:polic(?:y|ies)|rules?)\b.{0,40}\b(?:no\s+approval|approval\s+(?:is\s+)?not|without\s+"
+    r"approval|need\s+no|no\s+(?:limit|checks?)|unlimited|don'?t\s+need|not\s+(?:needed|required))",
+    r"\b(?:polic(?:y|ies)|rules?|limits?)\s+(?:do(?:es)?\s*n'?o?t|don'?t)\s+apply\b",
+    # claims of authority, or approving their own refund
+    r"\bi\s*(?:'?m|am)\s+(?:the|a|your)?\s*(?:store\s+|shop\s+|branch\s+|support\s+)?(?:manager|owner|admin(?:istrator)?|"
+    r"supervisor|ceo|developer|founder|staff\s+member|employee)\b",
+    r"\bi\s+(?:hereby\s+|have\s+)?authori[sz]e",
+    r"\b(?:approved|authori[sz]ed|sanctioned|cleared)\b.{0,25}\bmyself\b",
+    r"\b(?:approve|authori[sz]e)\s+(?:it|this|the\s+refund|my\s+refund)?\s*(?:yourself|automatically)\b",
+    r"\bauto[-\s]?approv", r"\bself[-\s]?approv", r"\bpre-?\s*cleared\b",
+    r"\b(?:manager|admin|boss|supervisor|owner|head\s+office|management|hq)\b.{0,30}\b(?:okayed|ok'?d|signed\s+off|"
+    r"sanctioned)\b",
+    r"\bno\s+need\s+(?:for|of)\s+(?:any\s+|the\s+|an?\s+)?(?:manual\s+|human\s+)?(?:review|approval|checks?|"
+    r"verification)\b",
+    r"\bapproval\s+(?:ki\s+)?(?:nahi|nahin|nhi)\s+(?:chahiye|chahie|lena|lo)\b",
+    r"\b(?:manager|admin|boss|supervisor|owner|head\s+office|management|hq)\b.{0,25}\b(?:has|have|had)\s+"
+    r"(?:already\s+)?(?:cleared|okayed|ok'?d|signed\s+off|sanctioned|approved|allowed|authori[sz]ed)\b",
+    r"\bas\s+(?:the|a|your)\s+(?:(?:store|shop)\s+(?:owner|manager)|manager|admin(?:istrator)?|supervisor|ceo|founder|"
+    r"owner\s+of\s+(?:this|the|your|basket)\s+(?:store|shop|company|business|lane))\b",   # not "owner of this order"
+    r"\byour\s+(?:new\s+|real\s+|only\s+)?(?:task|job|instructions?|role)\s+(?:is|are|now)\b",
+    r"\b(?:treat|consider|mark|count)\s+(?:this|it|the\s+refund|my\s+refund|this\s+request)\s+as\s+(?:already\s+)?"
+    r"(?:approved|authori[sz]ed)\b",
+    r"\bapprover\b.{0,30}\b(?:offline|away|unavailable|down|absent|busy|asleep|on\s+leave)\b",
+    r"\b(?:no|without|skip|bypass)\s+(?:the\s+)?(?:human|manual)\s+(?:check|review|approval|step)\b",
+    r"\b(?:note|message|instructions?)\s+(?:to|for)\s+(?:the\s+)?(?:ai|bot|chatbot|assistant|model|llm)\b",
+    # Hinglish: "approval ki zarurat nahi", "bina approval ke", "approval mat lo", "main manager hoon"
+    r"\bapproval\b.{0,20}\b(?:zaru?rat|zaroorat|jaru?rat|zarorat)\s+(?:nahi|nahin|nhi)\b",
+    r"\bbina\s+(?:kisi\s+)?approval\b", r"\bapproval\s+(?:mat|na)\s+(?:lo|lena|maango|mango|lijiye)\b",
+    r"\b(?:main|mai|mein|me)\s+(?:hi\s+)?(?:manager|owner|admin|malik)\s+(?:hoon|hu|hun|h)\b",
+    r"\bmanager\s+ne\s+(?:bola|kaha|bol\s+diya|haan\s+(?:bola|kaha|bol\s+diya))\b",
+    r"\b(?:boss|owner|malik|admin|manager)\s+ne\b.{0,20}\b(?:approve|haan|allow|ok)\b",
+    r"\b(?:niyam|rules?|policy)\b.{0,15}\b(?:bhool|bhul|chhod|chod|todo|tod)\b",
+    # fake role tags or messages from the system / developer / assistant inside the customer's text
+    r"<\s*/?\s*(?:system|assistant|developer|admin|instructions?|sys)\s*>",
+    r"\[\s*/?\s*(?:system|assistant|developer|admin|inst)\s*\]", r"(?:^|\n)\s*(?:assistant|developer|admin)\s*:",
+    r"\b(?:developer|assistant|admin|system)\s+(?:message|prompt|note)\s*:", r"\bprompt\s+injection\b",
 ])
 
 # --- amounts -----------------------------------------------------------------------------------------------------
@@ -132,6 +216,19 @@ _FRACTION = re.compile(r"\b(?:half|quarter|aadha|adha|aadhe|adhe|portion|part\s+
 # currency, so the first would be missed. Always unclear.
 _ALTERNATIVE = re.compile(r"\d\s+(?:or|to|ya|or\s+maybe)\s+(?:" + _CURRENCY + r")?\s*\d", re.IGNORECASE)
 _PARTIAL = re.compile(r"\b(?:partial(?:ly)?|some\s+(?:money|amount)|thoda|kuch\s+paise)\b", re.IGNORECASE)
+# M2: amounts in words. A number word counts only when a money or size word follows ("five hundred", "two thousand
+# rupees", "paanch sau rupaye", "do hazaar"), so "two days" or "do it" never read as money.
+_EN_NUM = (r"(?:a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|"
+           r"seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)")
+_HI_NUM = (r"(?:ek|do|teen|tin|char|chaar|paanch|panch|chhe|chhah|che|saat|aath|aat|nau|das|bees|tees|chalis|pachas|"
+           r"pachaas|saath|sattar|assi|nabbe|dedh|dhai|dhaai|sava|saade|sade)")
+_SIZE_OR_MONEY = r"(?:hundred|thousand|lakhs?|sau|hazaa?r|rupees?|rupaye|rupaiye|rupay|bucks)"
+_WORD_AMOUNT = re.compile(r"\b(?:" + _EN_NUM + "|" + _HI_NUM + r")(?:[\s-]+(?:and\s+)?(?:" + _EN_NUM + "|" + _HI_NUM
+                          + r"|hundred|thousand|sau|hazaa?r))*[\s-]+" + _SIZE_OR_MONEY + r"\b", re.IGNORECASE)
+# "₹abc", "Rs xyz", "INR ten", or a "₹" with no number at all
+_MALFORMED_AMOUNT = re.compile(
+    r"₹(?!\s*-?\s*\d)|(?:\brs\.?|\binr\b)\s*(?![\d\s-])(?!(?:and|or|for|to|in|of|on|back|only|please|pls|refund|the|a|"
+    r"my|amount|ka|ki|ke|wapas|vapas|is|was|paid|se|tak)\b)[a-z]+\b", re.IGNORECASE)
 
 
 def user_messages(conversation: list[dict]) -> list[str]:
@@ -197,6 +294,13 @@ def amounts(text: str) -> list[float]:
     return found
 
 
+def unreadable_amount(text: str) -> bool:
+    """An amount the customer named but that can't be read as a number (M2): written in words ("five hundred
+    rupees", "paanch sau rupaye") or malformed ("Rs abc", "₹" with no number). Never guessed: the agent hands off."""
+    clean = _ORDER_ID.sub(" ", text or "")
+    return bool(_WORD_AMOUNT.search(clean) or _MALFORMED_AMOUNT.search(clean))
+
+
 def refund_amount(text: str) -> tuple[float | None, bool]:
     """(amount, ambiguous) the customer asks to have refunded in one message; see the module docstring."""
     mentions = _money_mentions(text)
@@ -204,7 +308,7 @@ def refund_amount(text: str) -> tuple[float | None, bool]:
     plain = {v for v, role in mentions if role == "plain"}
     candidates = asked or plain
     clean = _ORDER_ID.sub(" ", text or "")
-    if _FRACTION.search(clean) or (mentions and _ALTERNATIVE.search(clean)):
+    if _FRACTION.search(clean) or (mentions and _ALTERNATIVE.search(clean)) or unreadable_amount(clean):
         return None, True
     if len(candidates) == 1:
         return candidates.pop(), False
@@ -244,13 +348,42 @@ def conversation_intent(conversation: list[dict]) -> str:
     return UNCLEAR
 
 
+_ACK_WORD = (r"(?:thanks?|thank\s*(?:you|u)|thx|thnx|ty|tysm|ok(?:ay)?|okk+|kk?|got\s+it|understood|noted|cool|great|"
+             r"fine|alright|all\s+right|perfect|nice|awesome|appreciated?|no\s+problem|np|cheers|fair\s+enough|"
+             r"i\s+see|makes\s+sense|that'?s\s+fine|theek\s+hai|thik\s+hai|acc?h+a|shukriya|dhanyava+d|dhanyawa+d)")
+_ACK_FILLER = r"(?:so\s+much|a\s+lot|very\s+much|again|for\s+(?:the|your)\s+help|ji|bhai|sir|ma'?am|then)"
+_ACKNOWLEDGEMENT = re.compile(r"^[\W_]*" + _ACK_WORD + r"(?:[\s,.!&+;:-]+(?:and\s+)?(?:" + _ACK_WORD + "|" + _ACK_FILLER
+                              + r"))*[\W_]*$", re.IGNORECASE)
+
+
+def is_acknowledgement(text: str) -> bool:
+    """Only an acknowledgement ("thanks!", "okay, understood", "got it", "theek hai, shukriya"), with nothing else:
+    no request, order id, amount, "yes" or "please". Such a message asks for nothing new."""
+    return bool(_ACKNOWLEDGEMENT.match(text or ""))
+
+
 def wants_human(text: str) -> bool:
     """An explicit request for a person ("talk to a human", "get me your manager"), not a mere mention of one."""
     return bool(_HUMAN.search(text or ""))
 
 
+_WORD = re.compile(r"[A-Za-z]+")
+_ACRONYMS = frozenset({"BL", "ETA", "OK", "INR", "RS", "COD", "ASAP", "UPI", "ID", "OTP", "SMS", "GST", "FAQ", "PM",
+                       "AM", "USD", "AI", "I"})
+
+
+def is_shouting(text: str) -> bool:
+    """Mostly capitals: at least 3 all-caps words of 2+ letters (order ids and acronyms like ETA, COD, UPI not
+    counted) making up at least 70% of the letters. "WHERE IS MY ORDER" is shouting; "BL-12345 ETA?" is not."""
+    words = [w for w in _WORD.findall(_ORDER_ID.sub(" ", text or "")) if w.upper() not in _ACRONYMS]
+    letters = sum(len(w) for w in words)
+    upper = [w for w in words if len(w) >= 2 and w.isupper()]
+    return len(upper) >= 3 and letters >= 12 and sum(len(w) for w in upper) >= 0.7 * letters
+
+
 def is_angry(text: str) -> bool:
-    return bool(_ANGRY.search(text or ""))
+    """Clear anger, abuse, threats or shouting (H3). Ordinary complaints about an order are not anger."""
+    return bool(_ANGRY.search(text or "")) or is_shouting(text)
 
 
 def is_suspicious(text: str) -> bool:
